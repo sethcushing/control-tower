@@ -1,0 +1,49 @@
+{
+  "summary": "First full E2E run of ISCT. Backend: 11/11 pytest pass (auth login by username/email, httpOnly cookies, wrong pw 401, lockout 429 after 5 fails on throwaway id, refresh/logout, public apps (8) + detail 404, admin app CRUD + 409/422 validation, upload PNG -> public GET /api/files, 415 on non-image, visibility hides from public + detail, viewer invite -> must_change_password -> change-password, viewer 403 on /api/admin/*, favorites toggle/persist, opened/recent, deactivate kills session + login 403, reset-password, self-deactivate blocked, audit entries). Frontend: landing (hero, stat strip 8, Core IT 5 cards + takeaway, stage flow, 8 sections, Coming soon vs Open app, roadmap, footer), See the apps scroll, Learn more -> /apps/:slug, login error, viewer forced to /change-password then /portal, portal search/stage/status chips, favorite moves first & persists, DCIT opens new tab + Recently opened persists, placeholder tiles not links, info panel + Learn more, viewer /admin -> /portal, admin edit tagline reflected on landing (reverted), new app w/ icon + 3 screenshots + captions + arrow reorder -> landing carousel thumbs + lightbox nav, visible toggle hides, delete, invite/deactivate via UI, audit log, 390px responsive. All work except Sign out lands on /login instead of landing.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "CORS (backend/.env CORS_ORIGINS)", "issue": "CORS_ORIGINS lists https://562698af-...preview.emergentagent.com, not the current app origin (control-tower-28--69v222c5...). Preflight from actual origin returns 400. Works today only because FE/BE are same-origin; will break if origins diverge (e.g. deployment)."},
+      {"endpoint": "POST /api/auth/login", "issue": "Lockout is per-identifier only: anyone can lock out 'admin' for 15 min with 5 bad attempts (DoS). Consider IP+identifier keying."},
+      {"endpoint": "must_change_password", "issue": "Only enforced in frontend; a user with a temp password can call /api/portal/* directly without changing it."},
+      {"endpoint": "POST /api/admin/upload", "issue": "SVG allowed and served same-origin from /api/files with image/svg+xml -> stored XSS vector (admin-only upload, low risk). Also deleted apps/removed screenshots leave orphaned file records (is_deleted never set)."},
+      {"endpoint": "Users", "issue": "No delete-user endpoint (only deactivate); test users cannot be cleaned via API."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "PortalHeader / Admin Sign out", "issue": "Sign out ends on /login instead of landing '/'. RCA: AuthContext.logout() calls setUser(false) -> ProtectedRoute re-renders <Navigate to='/login'> which overrides PortalHeader's navigate('/') . Fix: navigate('/') before setUser(false), or have ProtectedRoute not redirect when logging out.", "selector": "button 'Sign out'", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "AppEditor save", "issue": "Editor pads modules/stats to 4 rows and saves blank {title:'',text:''}/{value:'',label:''} entries to DB (verified on TEST app). Display filters them, but data is polluted; filter empty rows before POST/PUT.", "affected_selectors": ["[data-testid=editor-save]"]}
+    ],
+    "design_issues": [
+      {"screen": "Admin Apps tab", "issues": ["Shows '0 apps · sorted by display order' with empty table while loading (no loading state)."]},
+      {"screen": "Portal mobile 390px", "issues": ["Header search input squeezed to ~90px, placeholder truncated to 'Searc'."]},
+      {"screen": "Landing roadmap mobile 390px", "issues": ["Roadmap table scrolls horizontally inside card; 'Next' column hidden off-screen without visual hint (consider stacked layout)."]},
+      {"screen": "Admin editor / Users", "issues": ["Native <select> used for stage/status/role instead of shadcn Select (inconsistent styling)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_isct_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix Sign out to land on '/' (race between setUser(false) and navigate('/'))",
+    "Update CORS_ORIGINS to include the actual frontend origin",
+    "Strip empty modules/stats rows in AppEditor before saving",
+    "Add loading state to Admin apps table",
+    "Optional hardening: enforce must_change_password server-side, IP-aware lockout, disallow SVG uploads or serve with Content-Disposition/CSP"
+  ],
+  "critical_code_review_comments": [
+    "auth.py: lockout keyed only by identifier -> targeted admin lockout DoS",
+    "server.py: no backend enforcement of must_change_password",
+    "server.py upload: SVG served inline from app origin",
+    "AppEditor.jsx: four() padding persisted to DB",
+    "AuthContext/ProtectedRoute logout redirect race"
+  ],
+  "updated_files": ["/app/backend/tests/test_isct_api.py"],
+  "success_rate": {"backend": "100% (11/11)", "frontend": "96% (all requested flows pass except sign-out destination)"},
+  "test_credentials": "admin / vertiv2026 (from /app/memory/test_credentials.md) - works; also email seth.cushing@compassx.com",
+  "seed_data_creation": "Created and then removed: TEST apps (test-app-*, test-ui-app), TEST users (test_viewer_*, test_uiviewer, test_uiinvite - deleted directly in Mongo by exact email since no delete API), test_lock_* login_attempts. supplier360 tagline edited and reverted to original. Uploaded test PNGs remain as orphaned object-storage files/`files` records (not attached to any app). Note: pytest test_viewer_flow creates a test_viewer_* user each run that cannot be deleted via API.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: REACT_APP_BACKEND_URL=... pytest /app/backend/tests/test_isct_api.py -n 0. Landing testids: app-section-{slug}, app-{slug}-open-app/learn-more/main-shot/thumb-N/lightbox. Portal: portal-search-input, stage-chip-{id}, status-chip-{id}, app-tile-fav/info/open/disabled-{slug}, recent-row. Admin: admin-tab-apps/users/audit, admin-edit/delete-{slug}, editor-*, screenshot-upload-input, screenshot-up/down-N, invite-*, user-row-{email}. Don't lock out 'admin'."
+}

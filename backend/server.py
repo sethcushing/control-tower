@@ -48,7 +48,7 @@ app = FastAPI(title="ISCT")
 api = APIRouter(prefix="/api")
 APP_PROJ = {"_id": 0}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"}
+IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 MAX_UPLOAD = 10 * 1024 * 1024
 
 
@@ -139,16 +139,17 @@ def validate_app(data: AppIn):
 
 # ---------- Auth ----------
 @api.post("/auth/login")
-async def login(body: LoginIn, response: Response):
+async def login(body: LoginIn, request: Request, response: Response):
     ident = body.identifier.strip().lower()
-    await auth.check_lockout(ident)
+    key = auth.client_key(request, ident)
+    await auth.check_lockout(key)
     user = await db.users.find_one({"$or": [{"username": ident}, {"email": ident}]})
     if not user or not user.get("password_hash") or not auth.verify_password(body.password, user["password_hash"]):
-        await auth.record_failure(ident)
+        await auth.record_failure(key)
         raise HTTPException(401, "Invalid username/email or password")
     if not user.get("active", True):
         raise HTTPException(403, "This account has been deactivated")
-    await auth.clear_failures(ident)
+    await auth.clear_failures(key)
     await db.users.update_one({"id": user["id"]}, {"$set": {"last_login": now()}})
     auth.issue_session(response, user["id"])
     return auth.public_user(user)
@@ -284,7 +285,7 @@ async def delete_app(app_id: str, admin: dict = Depends(require_admin)):
 @api.post("/admin/upload")
 async def upload(file: UploadFile = File(...), admin: dict = Depends(require_admin)):
     if file.content_type not in IMAGE_TYPES:
-        raise HTTPException(415, "Only PNG, JPEG, WEBP, GIF or SVG images are allowed")
+        raise HTTPException(415, "Only PNG, JPEG, WEBP or GIF images are allowed")
     data = await file.read()
     if len(data) > MAX_UPLOAD:
         raise HTTPException(413, "Image must be 10 MB or smaller")
@@ -358,10 +359,12 @@ async def audit_log(_: dict = Depends(require_admin)):
 
 
 app.include_router(api)
+CORS_ORIGINS = os.environ["CORS_ORIGINS"]
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ["CORS_ORIGINS"].split(","),
+    allow_origins=[] if CORS_ORIGINS == "*" else CORS_ORIGINS.split(","),
+    allow_origin_regex=".*" if CORS_ORIGINS == "*" else None,
     allow_methods=["*"],
     allow_headers=["*"],
 )

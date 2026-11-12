@@ -1,0 +1,23 @@
+# ISCT — Infrastructure Solutions Control Tower (PRD)
+
+## Original problem statement
+Build a web app called the Infrastructure Solutions Control Tower (ISCT) for Vertiv's Infrastructure Solutions (IS) business: a public landing page ("/") showcasing every Pelzer 27 prototype app, a signed-in portal ("/portal") with app tiles, and an admin ("/admin") for app CRUD, user management and an audit log. All app data lives in MongoDB (nothing hard-coded). Auth: admin-issued email/password accounts, hashed passwords, httpOnly cookies, lockout; structured for later Okta SSO. Dark premium industrial design (#121010, orange #F26B1D, Inter 800 headings with -2px tracking, TAKEAWAY/PURPOSE callouts, VERTIV wordmark). Seed 8 apps (PCC, DCIT, Tier Execution Hub, VWCC, VLE, BILL, Capacity Command Center, Supplier360) with placeholder URLs, screenshot placeholders, accessibility (4.5:1, keyboard, alt = caption), seed script + admin account.
+
+User choices: admin sets temporary passwords (forced change at first sign-in); Emergent managed object storage; seeded admin username "admin" / password "vertiv2026" (email seth.cushing@compassx.com also accepted).
+
+## Architecture
+- Backend FastAPI: db.py, auth.py (local provider; issue_session() is the hook for a future Okta OIDC callback), storage.py (Emergent object storage), seed_data.py / seed.py (idempotent), server.py (routes under /api).
+- Collections: apps, users (favorites, recent per user), login_attempts (IP+identifier lockout 5 fails / 15 min), files, audit, meta.
+- Frontend React: pages Landing, AppDetail, Login, ChangePassword, Portal, Admin; components in isct/, landing/, portal/, admin/.
+- Images served publicly via GET /api/files/{path} (PNG/JPEG/WEBP/GIF only).
+
+## Implemented (2026-11-12)
+- Landing: hero, DB-computed stat strip, Core IT flow + TAKEAWAY, stage flow (editable stage field), alternating app showcase with gallery/thumbnails/lightbox, roadmap table, footer; /apps/:slug detail.
+- Portal: search, stage/status chips, favorites first, recently opened, Coming soon for non-http URLs, info side panel.
+- Admin: app CRUD (all fields, icon upload, multi screenshot upload, captions, drag + arrow reorder, visibility, order), users (invite w/ temp password, role, deactivate/reactivate, reset password), audit log.
+- Tested: iteration_1 backend 11/11, frontend all flows; sign-out redirect, blank module rows, backend must_change_password enforcement, SVG upload, CORS fixed afterwards.
+
+## Backlog
+- P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.
+- P1: Delete-user endpoint; soft-delete orphaned files.
+- P2: Stacked roadmap layout on phones; shadcn Select styling in admin; drag-reorder apps display order.

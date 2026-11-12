@@ -49,7 +49,10 @@ export const AppEditor = ({ initial, onDone }) => {
     e.preventDefault();
     setSaving(true);
     const { replacesText, id, created_at, updated_at, ...rest } = f;
-    const body = { ...rest, order: Number(f.order) || 0, replaces: replacesText.split("\n").map((s) => s.trim()).filter(Boolean) };
+    const body = { ...rest, order: Number(f.order) || 0,
+      modules: f.modules.filter((m) => m.title.trim() || m.text.trim()),
+      stats: f.stats.filter((s) => s.value.trim() || s.label.trim()),
+      replaces: replacesText.split("\n").map((s) => s.trim()).filter(Boolean) };
     try {
       if (initial.id) await api.put(`/admin/apps/${initial.id}`, body);
       else await api.post("/admin/apps", body);

@@ -92,7 +92,15 @@ async def get_current_user(request: Request) -> dict:
     user = await _user_from_request(request)
     if not user:
         raise HTTPException(401, "Not authenticated")
+    if user.get("must_change_password") and not request.url.path.startswith("/api/auth/"):
+        raise HTTPException(403, "Change your temporary password to continue")
     return user
+
+
+def client_key(request: Request, identifier: str) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    ip = forwarded.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+    return f"{ip}:{identifier}"
 
 
 async def require_admin(user: dict = Depends(get_current_user)) -> dict:

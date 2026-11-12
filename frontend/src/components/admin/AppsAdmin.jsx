@@ -24,7 +24,7 @@ const Row = ({ app, onEdit, onDelete }) => (
 );
 
 export const AppsAdmin = () => {
-  const [apps, setApps] = useState([]);
+  const [apps, setApps] = useState(null);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const load = useCallback(() => api.get("/admin/apps").then(({ data }) => setApps(data)), []);
@@ -44,6 +44,7 @@ export const AppsAdmin = () => {
     setDeleting(null);
   };
 
+  if (apps === null) return <p className="text-sm text-v-mute" data-testid="admin-apps-loading">Loading apps…</p>;
   if (editing) return <AppEditor initial={editing} onDone={(saved) => { setEditing(null); if (saved) load(); }} />;
 
   return (
