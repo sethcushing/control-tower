@@ -1,115 +1,96 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 body {
     margin: 0;
-    font-family:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-        sans-serif;
+    font-family: "Inter", ui-sans-serif, sans-serif;
+    background: #121010;
+    color: #F2F1EE;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-    font-family:
-        source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
-}
-
 @layer base {
     :root {
-        --background: 0 0% 100%;
-        --foreground: 0 0% 3.9%;
-        --card: 0 0% 100%;
-        --card-foreground: 0 0% 3.9%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 3.9%;
-        --primary: 0 0% 9%;
-        --primary-foreground: 0 0% 98%;
-        --secondary: 0 0% 96.1%;
-        --secondary-foreground: 0 0% 9%;
-        --muted: 0 0% 96.1%;
-        --muted-foreground: 0 0% 45.1%;
-        --accent: 0 0% 96.1%;
-        --accent-foreground: 0 0% 9%;
-        --destructive: 0 84.2% 60.2%;
+        --background: 10 6% 7%;
+        --foreground: 45 12% 94%;
+        --card: 24 15% 10%;
+        --card-foreground: 45 12% 94%;
+        --popover: 24 15% 10%;
+        --popover-foreground: 45 12% 94%;
+        --primary: 22 89% 53%;
+        --primary-foreground: 10 6% 7%;
+        --secondary: 24 15% 10%;
+        --secondary-foreground: 45 12% 94%;
+        --muted: 24 15% 10%;
+        --muted-foreground: 30 8% 65%;
+        --accent: 26 14% 16%;
+        --accent-foreground: 45 12% 94%;
+        --destructive: 0 70% 50%;
         --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 89.8%;
-        --input: 0 0% 89.8%;
-        --ring: 0 0% 3.9%;
-        --chart-1: 12 76% 61%;
-        --chart-2: 173 58% 39%;
-        --chart-3: 197 37% 24%;
-        --chart-4: 43 74% 66%;
-        --chart-5: 27 87% 67%;
-        --radius: 0.5rem;
+        --border: 26 14% 20%;
+        --input: 26 14% 20%;
+        --ring: 22 89% 53%;
+        --radius: 0.75rem;
     }
-    .dark {
-        --background: 0 0% 3.9%;
-        --foreground: 0 0% 98%;
-        --card: 0 0% 3.9%;
-        --card-foreground: 0 0% 98%;
-        --popover: 0 0% 3.9%;
-        --popover-foreground: 0 0% 98%;
-        --primary: 0 0% 98%;
-        --primary-foreground: 0 0% 9%;
-        --secondary: 0 0% 14.9%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 0 0% 14.9%;
-        --muted-foreground: 0 0% 63.9%;
-        --accent: 0 0% 14.9%;
-        --accent-foreground: 0 0% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 14.9%;
-        --input: 0 0% 14.9%;
-        --ring: 0 0% 83.1%;
-        --chart-1: 220 70% 50%;
-        --chart-2: 160 60% 45%;
-        --chart-3: 30 80% 55%;
-        --chart-4: 280 65% 60%;
-        --chart-5: 340 75% 55%;
-    }
-}
-
-@layer base {
     * {
         @apply border-border;
     }
-    body {
-        @apply bg-background text-foreground;
+    ::selection {
+        background: #F26B1D;
+        color: #121010;
+    }
+    :focus-visible {
+        outline: 2px solid #F26B1D;
+        outline-offset: 3px;
     }
 }
 
-@layer base {
-    [data-debug-wrapper="true"] {
-        display: contents !important;
+@layer components {
+    .eyebrow {
+        @apply text-[11px] sm:text-xs font-bold uppercase;
+        letter-spacing: 4px;
     }
+    .heading {
+        font-weight: 800;
+        letter-spacing: -2px;
+        line-height: 1.02;
+    }
+    .hero-glow {
+        background: radial-gradient(ellipse 60% 70% at 100% 0%, #4B230D 0%, rgba(75, 35, 13, 0.45) 35%, #121010 75%), #121010;
+    }
+    .outline-letters {
+        color: transparent;
+        -webkit-text-stroke: 1.5px rgba(242, 107, 29, 0.45);
+    }
+    .grid-texture {
+        background-image: linear-gradient(rgba(242, 241, 238, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(242, 241, 238, 0.04) 1px, transparent 1px);
+        background-size: 28px 28px;
+    }
+    .btn-orange {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-v-orange px-6 py-3 text-sm font-bold text-v-ink;
+        transition: background-color 0.2s, transform 0.2s;
+    }
+    .btn-orange:hover { background-color: #FF7E33; transform: translateY(-1px); }
+    .btn-outline {
+        @apply inline-flex items-center justify-center gap-2 rounded-full border border-v-line px-6 py-3 text-sm font-bold text-v-text;
+        transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+    }
+    .btn-outline:hover { border-color: #F26B1D; background-color: rgba(242, 107, 29, 0.08); transform: translateY(-1px); }
+    .btn-outline-light {
+        @apply inline-flex items-center justify-center gap-2 rounded-full border border-v-linel px-6 py-3 text-sm font-bold text-v-dtext;
+        transition: border-color 0.2s, background-color 0.2s;
+    }
+    .btn-outline-light:hover { border-color: #B4480B; }
+    .field {
+        @apply w-full rounded-xl border border-v-line bg-v-ink px-3 py-2.5 text-sm text-v-text placeholder:text-v-mute;
+        transition: border-color 0.2s;
+    }
+    .field:focus { border-color: #F26B1D; outline: none; }
+}
 
-    [data-debug-wrapper="true"] > * {
-        margin-left: inherit;
-        margin-right: inherit;
-        margin-top: inherit;
-        margin-bottom: inherit;
-        padding-left: inherit;
-        padding-right: inherit;
-        padding-top: inherit;
-        padding-bottom: inherit;
-        column-gap: inherit;
-        row-gap: inherit;
-        gap: inherit;
-        border-left-width: inherit;
-        border-right-width: inherit;
-        border-top-width: inherit;
-        border-bottom-width: inherit;
-        border-left-style: inherit;
-        border-right-style: inherit;
-        border-top-style: inherit;
-        border-bottom-style: inherit;
-        border-left-color: inherit;
-        border-right-color: inherit;
-        border-top-color: inherit;
-        border-bottom-color: inherit;
-    }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
 }

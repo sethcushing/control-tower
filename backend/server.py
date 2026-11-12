@@ -1,116 +1,386 @@
 import asyncio
-from contextlib import suppress
-from fastapi import FastAPI, APIRouter, Query
-from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
-from pymongo import ASCENDING, DESCENDING, IndexModel
-import os
 import logging
-from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+import os
+import re
 import uuid
+from contextlib import suppress
 from datetime import datetime, timezone
+from typing import List, Optional
 
+from fastapi import FastAPI, APIRouter, Depends, HTTPException, Request, Response, UploadFile, File
+from pydantic import BaseModel, Field
+from pymongo import ASCENDING, DESCENDING, IndexModel
+from starlette.middleware.cors import CORSMiddleware
 
-ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
+from db import db, client
+import auth
+from auth import get_current_user, require_admin, optional_user
+from seed import run_startup_seed
+from seed_data import STAGES, STATUSES
+import storage
 
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+logger = logging.getLogger(__name__)
 
-# One entry per collection: every field a route filters, sorts or dedupes on. Add the index in the same edit as the query.
 INDEXES: dict[str, list[IndexModel]] = {
-    "status_checks": [
-        IndexModel([("id", ASCENDING)], name="id", unique=True),
-        IndexModel([("timestamp", DESCENDING)], name="timestamp_desc"),
-    ],
+    "apps": [IndexModel([("id", ASCENDING)], name="id", unique=True),
+             IndexModel([("slug", ASCENDING)], name="slug", unique=True),
+             IndexModel([("order", ASCENDING)], name="order")],
+    "users": [IndexModel([("id", ASCENDING)], name="id", unique=True),
+              IndexModel([("username", ASCENDING)], name="username", unique=True, sparse=True),
+              IndexModel([("email", ASCENDING)], name="email", unique=True, sparse=True)],
+    "login_attempts": [IndexModel([("identifier", ASCENDING)], name="identifier", unique=True)],
+    "files": [IndexModel([("storage_path", ASCENDING)], name="storage_path")],
+    "audit": [IndexModel([("at", DESCENDING)], name="at_desc")],
 }
 
 
 async def ensure_indexes() -> None:
     for collection, models in INDEXES.items():
-        for model in models:  # one at a time so a bad spec skips only itself
+        for model in models:
             try:
                 await db[collection].create_indexes([model])
-            except Exception as exc:  # never block boot on an index; the log line names what to fix
-                logging.getLogger(__name__).error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
-
-# Create the main app without a prefix
-app = FastAPI()
-
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
+            except Exception as exc:
+                logger.error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+app = FastAPI(title="ISCT")
+api = APIRouter(prefix="/api")
+APP_PROJ = {"_id": 0}
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"}
+MAX_UPLOAD = 10 * 1024 * 1024
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+def now():
+    return datetime.now(timezone.utc).isoformat()
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks(limit: int = Query(20, ge=1, le=100)):
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).sort("timestamp", -1).limit(limit).to_list(limit)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+async def audit(actor: dict, action: str, target: str, details: str = ""):
+    await db.audit.insert_one({"id": str(uuid.uuid4()), "actor": actor.get("username") or actor.get("email"),
+                               "action": action, "target": target, "details": details, "at": now()})
 
-# Include the router in the main app
-app.include_router(api_router)
 
+# ---------- Models ----------
+class Module(BaseModel):
+    title: str = ""
+    text: str = ""
+
+
+class Stat(BaseModel):
+    value: str = ""
+    label: str = ""
+
+
+class Screenshot(BaseModel):
+    path: str
+    caption: str = ""
+
+
+class AppIn(BaseModel):
+    name: str = Field(min_length=1)
+    slug: str = Field(min_length=1)
+    short_name: str = ""
+    eyebrow: str = ""
+    stage: str
+    status: str
+    status_detail: str = ""
+    tagline: str = ""
+    long_description: str = ""
+    modules: List[Module] = []
+    stats: List[Stat] = []
+    replaces_heading: str = "What it replaces"
+    replaces: List[str] = []
+    built_today: str = ""
+    next: str = ""
+    url: str = ""
+    url_note: str = ""
+    icon: str = ""
+    screenshots: List[Screenshot] = []
+    order: int = 0
+    visible: bool = True
+
+
+class LoginIn(BaseModel):
+    identifier: str
+    password: str
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8)
+
+
+class UserCreate(BaseModel):
+    email: str = Field(min_length=3)
+    name: str = ""
+    role: str = "viewer"
+    temp_password: str = Field(min_length=8)
+
+
+class UserUpdate(BaseModel):
+    name: Optional[str] = None
+    role: Optional[str] = None
+    active: Optional[bool] = None
+
+
+class ResetIn(BaseModel):
+    temp_password: str = Field(min_length=8)
+
+
+def validate_app(data: AppIn):
+    if not SLUG_RE.match(data.slug):
+        raise HTTPException(422, "Slug must be lowercase letters, numbers and dashes")
+    if data.stage not in STAGES:
+        raise HTTPException(422, "Unknown stage")
+    if data.status not in STATUSES:
+        raise HTTPException(422, "Unknown status")
+
+
+# ---------- Auth ----------
+@api.post("/auth/login")
+async def login(body: LoginIn, response: Response):
+    ident = body.identifier.strip().lower()
+    await auth.check_lockout(ident)
+    user = await db.users.find_one({"$or": [{"username": ident}, {"email": ident}]})
+    if not user or not user.get("password_hash") or not auth.verify_password(body.password, user["password_hash"]):
+        await auth.record_failure(ident)
+        raise HTTPException(401, "Invalid username/email or password")
+    if not user.get("active", True):
+        raise HTTPException(403, "This account has been deactivated")
+    await auth.clear_failures(ident)
+    await db.users.update_one({"id": user["id"]}, {"$set": {"last_login": now()}})
+    auth.issue_session(response, user["id"])
+    return auth.public_user(user)
+
+
+@api.post("/auth/refresh")
+async def refresh(request: Request, response: Response):
+    user_id = auth.refresh_session(request, response)
+    user = await db.users.find_one({"id": user_id, "active": True}, {"_id": 0})
+    if not user:
+        auth.clear_session(response)
+        raise HTTPException(401, "Not authenticated")
+    return {"ok": True}
+
+
+@api.post("/auth/logout")
+async def logout(response: Response):
+    auth.clear_session(response)
+    return {"ok": True}
+
+
+@api.get("/auth/me")
+async def me(user: dict = Depends(get_current_user)):
+    return auth.public_user(user)
+
+
+@api.post("/auth/change-password")
+async def change_password(body: ChangePasswordIn, user: dict = Depends(get_current_user)):
+    full = await db.users.find_one({"id": user["id"]})
+    if not auth.verify_password(body.current_password, full["password_hash"]):
+        raise HTTPException(400, "Current password is incorrect")
+    await db.users.update_one({"id": user["id"]}, {"$set": {"password_hash": auth.hash_password(body.new_password), "must_change_password": False}})
+    return {"ok": True}
+
+
+# ---------- Public ----------
+@api.get("/public/config")
+async def config():
+    return {"stages": STAGES, "statuses": STATUSES}
+
+
+@api.get("/public/apps")
+async def public_apps():
+    return await db.apps.find({"visible": True}, APP_PROJ).sort("order", 1).to_list(500)
+
+
+@api.get("/apps/{slug}")
+async def app_detail(slug: str, user=Depends(optional_user)):
+    doc = await db.apps.find_one({"slug": slug}, APP_PROJ)
+    if not doc or (not doc.get("visible") and not user):
+        raise HTTPException(404, "App not found")
+    return doc
+
+
+@api.get("/files/{path:path}")
+async def serve_file(path: str):
+    record = await db.files.find_one({"storage_path": path, "is_deleted": False})
+    if not record:
+        raise HTTPException(404, "File not found")
+    data, ctype = await asyncio.to_thread(storage.get_object, path)
+    return Response(content=data, media_type=record.get("content_type") or ctype,
+                    headers={"Cache-Control": "public, max-age=86400"})
+
+
+# ---------- Portal ----------
+@api.get("/portal/apps")
+async def portal_apps(user: dict = Depends(get_current_user)):
+    apps = await db.apps.find({}, APP_PROJ).sort("order", 1).to_list(500)
+    return {"apps": apps, "favorites": user.get("favorites", []), "recent": user.get("recent", [])}
+
+
+@api.post("/portal/favorites/{app_id}")
+async def toggle_favorite(app_id: str, user: dict = Depends(get_current_user)):
+    favs = user.get("favorites", [])
+    favs = [f for f in favs if f != app_id] if app_id in favs else favs + [app_id]
+    await db.users.update_one({"id": user["id"]}, {"$set": {"favorites": favs}})
+    return {"favorites": favs}
+
+
+@api.post("/portal/opened/{app_id}")
+async def mark_opened(app_id: str, user: dict = Depends(get_current_user)):
+    if not await db.apps.find_one({"id": app_id}):
+        raise HTTPException(404, "App not found")
+    recent = [app_id] + [r for r in user.get("recent", []) if r != app_id]
+    await db.users.update_one({"id": user["id"]}, {"$set": {"recent": recent[:8]}})
+    return {"recent": recent[:8]}
+
+
+# ---------- Admin: apps ----------
+@api.get("/admin/apps")
+async def admin_apps(_: dict = Depends(require_admin)):
+    return await db.apps.find({}, APP_PROJ).sort("order", 1).to_list(500)
+
+
+@api.post("/admin/apps")
+async def create_app(body: AppIn, admin: dict = Depends(require_admin)):
+    validate_app(body)
+    if await db.apps.find_one({"slug": body.slug}):
+        raise HTTPException(409, "Slug already in use")
+    doc = {**body.model_dump(), "id": str(uuid.uuid4()), "created_at": now(), "updated_at": now()}
+    await db.apps.insert_one(doc)
+    await audit(admin, "app.create", body.name)
+    doc.pop("_id", None)
+    return doc
+
+
+@api.put("/admin/apps/{app_id}")
+async def update_app(app_id: str, body: AppIn, admin: dict = Depends(require_admin)):
+    validate_app(body)
+    existing = await db.apps.find_one({"id": app_id})
+    if not existing:
+        raise HTTPException(404, "App not found")
+    if await db.apps.find_one({"slug": body.slug, "id": {"$ne": app_id}}):
+        raise HTTPException(409, "Slug already in use")
+    new = body.model_dump()
+    changed = [k for k, v in new.items() if existing.get(k) != v]
+    await db.apps.update_one({"id": app_id}, {"$set": {**new, "updated_at": now()}})
+    await audit(admin, "app.update", body.name, ", ".join(changed) or "no changes")
+    return await db.apps.find_one({"id": app_id}, APP_PROJ)
+
+
+@api.delete("/admin/apps/{app_id}")
+async def delete_app(app_id: str, admin: dict = Depends(require_admin)):
+    existing = await db.apps.find_one({"id": app_id})
+    if not existing:
+        raise HTTPException(404, "App not found")
+    await db.apps.delete_one({"id": app_id})
+    await db.users.update_many({}, {"$pull": {"favorites": app_id, "recent": app_id}})
+    await audit(admin, "app.delete", existing["name"])
+    return {"ok": True}
+
+
+@api.post("/admin/upload")
+async def upload(file: UploadFile = File(...), admin: dict = Depends(require_admin)):
+    if file.content_type not in IMAGE_TYPES:
+        raise HTTPException(415, "Only PNG, JPEG, WEBP, GIF or SVG images are allowed")
+    data = await file.read()
+    if len(data) > MAX_UPLOAD:
+        raise HTTPException(413, "Image must be 10 MB or smaller")
+    ext = file.filename.rsplit(".", 1)[-1].lower() if "." in file.filename else "png"
+    path = f"{storage.APP_NAME}/uploads/{uuid.uuid4()}.{ext}"
+    result = await asyncio.to_thread(storage.put_object, path, data, file.content_type)
+    await db.files.insert_one({"id": str(uuid.uuid4()), "storage_path": result["path"], "original_filename": file.filename,
+                               "content_type": file.content_type, "size": result.get("size", len(data)),
+                               "is_deleted": False, "uploaded_by": admin["id"], "created_at": now()})
+    await audit(admin, "file.upload", file.filename)
+    return {"path": result["path"]}
+
+
+# ---------- Admin: users ----------
+def _clean_role(role: str):
+    if role not in ("admin", "viewer"):
+        raise HTTPException(422, "Role must be admin or viewer")
+    return role
+
+
+@api.get("/admin/users")
+async def list_users(_: dict = Depends(require_admin)):
+    users = await db.users.find({}, {"_id": 0, "password_hash": 0}).sort("created_at", 1).to_list(1000)
+    return [auth.public_user(u) for u in users]
+
+
+@api.post("/admin/users")
+async def invite_user(body: UserCreate, admin: dict = Depends(require_admin)):
+    email = body.email.strip().lower()
+    if "@" not in email:
+        raise HTTPException(422, "Enter a valid email address")
+    if await db.users.find_one({"$or": [{"email": email}, {"username": email}]}):
+        raise HTTPException(409, "A user with this email already exists")
+    doc = {"id": str(uuid.uuid4()), "email": email, "name": body.name.strip() or email.split("@")[0],
+           "role": _clean_role(body.role), "active": True, "must_change_password": True, "auth_provider": "local",
+           "password_hash": auth.hash_password(body.temp_password), "favorites": [], "recent": [],
+           "created_at": now(), "last_login": None}
+    await db.users.insert_one(doc)
+    await audit(admin, "user.invite", email, f"role={doc['role']}")
+    return auth.public_user(doc)
+
+
+@api.patch("/admin/users/{user_id}")
+async def update_user(user_id: str, body: UserUpdate, admin: dict = Depends(require_admin)):
+    target = await db.users.find_one({"id": user_id})
+    if not target:
+        raise HTTPException(404, "User not found")
+    changes = {k: v for k, v in body.model_dump().items() if v is not None}
+    if "role" in changes:
+        _clean_role(changes["role"])
+    if user_id == admin["id"] and (changes.get("active") is False or changes.get("role") == "viewer"):
+        raise HTTPException(400, "You cannot deactivate or demote your own account")
+    await db.users.update_one({"id": user_id}, {"$set": changes})
+    await audit(admin, "user.update", target.get("email") or target.get("username"), ", ".join(f"{k}={v}" for k, v in changes.items()))
+    return auth.public_user(await db.users.find_one({"id": user_id}, {"_id": 0}))
+
+
+@api.post("/admin/users/{user_id}/reset-password")
+async def reset_user_password(user_id: str, body: ResetIn, admin: dict = Depends(require_admin)):
+    target = await db.users.find_one({"id": user_id})
+    if not target:
+        raise HTTPException(404, "User not found")
+    await db.users.update_one({"id": user_id}, {"$set": {"password_hash": auth.hash_password(body.temp_password), "must_change_password": True}})
+    await audit(admin, "user.reset_password", target.get("email") or target.get("username"))
+    return {"ok": True}
+
+
+@api.get("/admin/audit")
+async def audit_log(_: dict = Depends(require_admin)):
+    return await db.audit.find({}, {"_id": 0}).sort("at", -1).to_list(300)
+
+
+app.include_router(api)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=os.environ["CORS_ORIGINS"].split(","),
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 @app.on_event("startup")
-async def start_index_build():
-    app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
+async def startup():
+    app.state.index_task = asyncio.create_task(ensure_indexes())
+    await run_startup_seed()
+    try:
+        await asyncio.to_thread(storage.init_storage)
+        logger.info("Storage initialized")
+    except Exception as exc:
+        logger.error("Storage init failed: %s", exc)
+
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
-    app.state.index_task.cancel()  # stop a build still running before its client closes
+async def shutdown():
+    app.state.index_task.cancel()
     with suppress(asyncio.CancelledError):
         await app.state.index_task
     client.close()
