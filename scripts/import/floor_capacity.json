@@ -1,0 +1,37 @@
+{
+  "name": "Floor Capacity",
+  "slug": "floor-capacity",
+  "short_name": "FC",
+  "eyebrow": "Floor & Capacity Planning",
+  "stage": "Plan & Build",
+  "status": "Prototype",
+  "status_detail": "",
+  "tagline": "A living, time-aware floor and capacity plan for Pelzer 1, 2 and 3: assign bays to programs and see the impact before committing.",
+  "long_description": "Internal planning prototype. Figures are provisional workbook assumptions awaiting confirmation.",
+  "modules": [
+    {"title": "Command-center overview", "text": "Enterprise KPIs, three plant tiles with live floor heatmaps, demand vs. capacity."},
+    {"title": "Interactive floor planner", "text": "Draw, move, resize, split and merge zones; assign programs, validated against every overlapping reservation."},
+    {"title": "Capacity forecast", "text": "Demand vs. effective capacity."},
+    {"title": "Programs & What-If Lab", "text": "Tables, Gantt, status history and scenario planning."}
+  ],
+  "stats": [
+    {"value": "3", "label": "Pelzer plants"},
+    {"value": "3", "label": "plan views (Current, Forecast, What-If)"},
+    {"value": "13-wk", "label": "demand view"},
+    {"value": "90-day", "label": "conflict alerts"}
+  ],
+  "replaces_heading": "What it prevents",
+  "replaces": [
+    "Committing bays to programs without seeing the impact",
+    "Overlapping zone reservations",
+    "Manual workbook reconciliation"
+  ],
+  "built_today": "Overview, floor planner, forecast, workbook import and What-If Lab on provisional workbook data",
+  "next": "",
+  "url": "",
+  "url_note": "",
+  "icon": "",
+  "screenshots": [],
+  "order": 9,
+  "visible": true
+}

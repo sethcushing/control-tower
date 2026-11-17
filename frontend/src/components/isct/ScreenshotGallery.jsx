@@ -45,7 +45,7 @@ export const ScreenshotGallery = ({ app, testPrefix }) => {
         aria-label={`View full screen: ${altFor(shot, app.name, i)}`}
         className="group block w-full overflow-hidden rounded-2xl border border-v-line bg-v-surface"
       >
-        <img src={fileUrl(shot.path)} alt={altFor(shot, app.name, i)} className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]" />
+        <img src={fileUrl(shot.path)} alt={altFor(shot, app.name, i)} className="aspect-video w-full object-cover object-left-top transition-transform duration-500 group-hover:scale-[1.02]" />
       </button>
       {shot.caption && <p className="mt-3 text-sm text-v-mute">{shot.caption}</p>}
       {shots.length > 1 && (

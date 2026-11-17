@@ -17,6 +17,11 @@ User choices: admin sets temporary passwords (forced change at first sign-in); E
 - Admin: app CRUD (all fields, icon upload, multi screenshot upload, captions, drag + arrow reorder, visibility, order), users (invite w/ temp password, role, deactivate/reactivate, reset password), audit log.
 - Tested: iteration_1 backend 11/11, frontend all flows; sign-out redirect, blank module rows, backend must_change_password enforcement, SVG upload, CORS fixed afterwards.
 
+## Implemented (2026-11-17)
+- Screenshots (4 each, saved into object storage with captions) attached to Tier Execution Hub, BILL, Vertiv Logistic Engine; images re-hosted, not hotlinked. Script: /app/scripts/import_screenshots.py (source files in /app/scripts/import).
+- New 9th app "Floor Capacity" (Plan & Build, Prototype, no URL yet) created from the pelzer-brief PDF, with 4 screenshots. User chose to keep it separate from app #7 Capacity Command Center.
+- Gallery frame changed to 16:9 so screenshots are not cropped.
+
 ## Backlog
 - P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.
 - P1: Delete-user endpoint; soft-delete orphaned files.
