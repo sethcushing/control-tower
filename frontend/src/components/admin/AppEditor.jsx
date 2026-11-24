@@ -12,7 +12,7 @@ const four = (list, blank) => [0, 1, 2, 3].map((i) => ({ ...blank, ...(list?.[i]
 export const blankApp = (order) => ({
   name: "", slug: "", short_name: "", eyebrow: "", stage: "Plan to Build", status: "Prototype", status_detail: "",
   tagline: "", long_description: "", modules: [], stats: [], replaces_heading: "What it replaces", replaces: [],
-  built_today: "", next: "", url: "", url_note: "", icon: "", screenshots: [], order, visible: true,
+  built_today: "", next: "", url: "", url_note: "", icon: "", screenshots: [], order, visible: true, enterprise: false,
 });
 
 const Field = ({ label, children, className = "" }) => (
@@ -89,6 +89,10 @@ export const AppEditor = ({ initial, onDone }) => {
         <div className="flex items-center gap-3 sm:col-span-2">
           <Switch id="visible" checked={f.visible} onCheckedChange={set("visible")} data-testid="editor-visible" />
           <label htmlFor="visible" className="text-sm font-semibold text-v-text">Visible on landing page</label>
+        </div>
+        <div className="flex items-center gap-3 sm:col-span-2">
+          <Switch id="enterprise" checked={!!f.enterprise} onCheckedChange={set("enterprise")} data-testid="editor-enterprise" />
+          <label htmlFor="enterprise" className="text-sm font-semibold text-v-text">Enterprise layer (spans every stage on the landing page)</label>
         </div>
       </Card>
       <Card title="Story">

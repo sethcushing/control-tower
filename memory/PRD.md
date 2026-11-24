@@ -26,6 +26,8 @@ User choices: admin sets temporary passwords (forced change at first sign-in); E
 - PCC screenshots added from 4 user uploads (browser address bar cropped off shots 2-4). DCIT pending.
 - DCIT: 6 screenshots extracted from "Schedule & Assign Screenshots.pdf". Supplier Capacity Portal created as its own app (order 10, Clear to Build, Prototype, minimal details) with the 4 screenshots moved off Supplier360. Vertiv Plant Atlas added (order 11) from the other session's block; its screenshots show REAL plant data on the public landing page (user was warned).
 
+- Polish pass: new `enterprise` flag + "Enterprise Layer." card under the 3 buckets (PCC, VWCC, Supplier360); statuses added Live, Piloting; roadmap table now App | Status | Next with read-only TAKEAWAY; PCC stat 200+ users, VPN note, Mexico feeder plants; DCIT Live + Mobile-friendly; BILL next Okta/Vega; VLE & Plant Atlas Piloting; DCIT now 11 screenshots (5 new links first).
+
 ## Backlog
 - P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.
 - P1: Delete-user endpoint; soft-delete orphaned files.

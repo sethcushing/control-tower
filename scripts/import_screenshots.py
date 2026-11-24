@@ -50,6 +50,11 @@ SETS = {
         ("PCC_4.png", "Material Shortage: material inventory across plants and programs"),
     ],
     "data-center-installation-tracker": [
+        ("DCIT_new_dashboard.png", "Dashboard"),
+        ("DCIT_new_suites.png", "Suites"),
+        ("DCIT_new_unit-checklist.png", "Unit checklist"),
+        ("DCIT_new_warehouse-inventory.png", "Warehouse inventory"),
+        ("DCIT_new_shipments.png", "Shipments"),
         ("DCIT_1.png", "Schedule list: Past Due, This Week and Next Week groups"),
         ("DCIT_2.png", "Quick update sheet: SmartRun activity status, note, lead and date"),
         ("DCIT_3.png", "Saved: the schedule list refreshes in place"),

@@ -99,6 +99,7 @@ class AppIn(BaseModel):
     screenshots: List[Screenshot] = []
     order: int = 0
     visible: bool = True
+    enterprise: bool = False
 
 
 class LoginIn(BaseModel):

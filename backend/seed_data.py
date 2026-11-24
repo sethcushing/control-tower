@@ -1,5 +1,5 @@
 STAGES = ["Plan to Build", "Clear to Build", "Ready to Build"]
-STATUSES = ["Live Data", "Live Pilot", "Pilot-Ready", "Live Training", "Prototype", "Coming Soon"]
+STATUSES = ["Live", "Live Data", "Live Pilot", "Live Training", "Piloting", "Pilot-Ready", "Prototype", "Coming Soon"]
 
 
 def _m(*items):
@@ -13,22 +13,22 @@ def _s(*items):
 SEED_APPS = [
     {
         "name": "Program Command Center", "slug": "program-command-center", "short_name": "PCC",
-        "eyebrow": "Manufacturing Programs", "stage": "Plan to Build", "status": "Live Data", "status_detail": "",
+        "eyebrow": "Manufacturing Programs", "stage": "Plan to Build", "status": "Live", "status_detail": "", "enterprise": True,
         "tagline": "One live view of every manufacturing program, read from Oracle EBS and PD Cloud, from the daily build to the supplier about to slip.",
         "long_description": "",
         "modules": _m(("Plants", "Health, staffing and 90-day capacity load."),
                       ("Program hub", "Charter, RAID, BOM, CO/CCO and weekly reports."),
                       ("Production tier board", "Every unit, every station, every shift."),
                       ("Supplier exposure", "Short parts grouped by PD Cloud vendor.")),
-        "stats": _s(("5", "plants tracked"), ("25+", "active programs"), ("100+", "units on the board"), ("5", "access roles")),
+        "stats": _s(("5", "plants tracked"), ("25+", "active programs"), ("100+", "units on the board"), ("200+", "users")),
         "replaces_heading": "What it replaces",
         "replaces": ["The Excel tier board", "The status-update email", "\u201cWhere does this part stand?\u201d threads"],
-        "built_today": "Live Oracle EBS + PD Cloud data", "next": "Every IS program and feeder plant",
-        "url": "[PCC URL]", "url_note": "",
+        "built_today": "Live Oracle EBS + PD Cloud data", "next": "Every IS program, plus the Mexico feeder plants into IS programs",
+        "url": "[PCC URL]", "url_note": "VPN required",
     },
     {
         "name": "Data Center Installation Tracker", "slug": "data-center-installation-tracker", "short_name": "DCIT",
-        "eyebrow": "Data Center Installation", "stage": "Ready to Build", "status": "Live Pilot", "status_detail": "DS9, 72 SmartRuns",
+        "eyebrow": "Data Center Installation", "stage": "Ready to Build", "status": "Live", "status_detail": "DS9, 72 SmartRuns",
         "tagline": "Live visibility into every SmartRun, from receiving to L3 startup, updated by crews from the floor.",
         "long_description": "",
         "modules": _m(("Suites & SmartRuns", ""), ("Missing materials", ""), ("Shipments with photo evidence", ""),
@@ -36,7 +36,7 @@ SEED_APPS = [
         "stats": _s(("72", "SmartRuns on DS9"), ("7", "install phases"), ("60+", "checklist activities"), ("3", "staging locations")),
         "replaces_heading": "What it replaces", "replaces": [],
         "built_today": "DS9 pilot on AWS ECS Fargate", "next": "Every IS installation",
-        "url": "https://dctracker.vertiv.com", "url_note": "VPN required",
+        "url": "https://dctracker.vertiv.com", "url_note": "Mobile-friendly",
     },
     {
         "name": "Tier Execution Hub", "slug": "tier-execution-hub", "short_name": "TEH",
@@ -51,7 +51,7 @@ SEED_APPS = [
     },
     {
         "name": "Warehouse Command Center", "slug": "warehouse-command-center", "short_name": "VWCC",
-        "eyebrow": "Warehouse", "stage": "Clear to Build", "status": "Pilot-Ready", "status_detail": "",
+        "eyebrow": "Warehouse", "stage": "Clear to Build", "status": "Pilot-Ready", "status_detail": "", "enterprise": True,
         "tagline": "A digital twin of the warehouse: what we have, where it is, who it belongs to and where it goes next.",
         "long_description": "",
         "modules": _m(("Command Center", "8 live KPIs."), ("Warehouse map", ""), ("Inventory & inbound", ""), ("Production & outbound", "")),
@@ -63,7 +63,7 @@ SEED_APPS = [
     },
     {
         "name": "Vertiv Logistic Engine", "slug": "vertiv-logistic-engine", "short_name": "VLE",
-        "eyebrow": "Logistics", "stage": "Clear to Build", "status": "Pilot-Ready", "status_detail": "",
+        "eyebrow": "Logistics", "stage": "Clear to Build", "status": "Piloting", "status_detail": "",
         "tagline": "One view of every truck: what's coming, what it carries, which facility and dock, and when it's unloaded.",
         "long_description": "Not a TMS, WMS or ERP replacement.",
         "modules": _m(("Dashboard & schedule", ""), ("Routing & dock picker", ""), ("Outbound & live map", ""), ("History", "")),
@@ -74,13 +74,13 @@ SEED_APPS = [
     },
     {
         "name": "BILL \u2014 Build Intelligence & Learning Liaison", "slug": "bill", "short_name": "BILL",
-        "eyebrow": "Engineering Knowledge", "stage": "Ready to Build", "status": "Live Training", "status_detail": "",
+        "eyebrow": "Engineering Knowledge", "stage": "Ready to Build", "status": "Live Training", "status_detail": "Engineers training the model",
         "tagline": "AI answers from controlled drawings, work instructions and BOMs, cited to the exact sheet.",
         "long_description": "",
         "modules": _m(("Ask BILL", ""), ("Highlight in drawing", ""), ("Training Mode", ""), ("Part index", "")),
         "stats": _s(("99", "documents indexed"), ("8,195", "searchable passages"), ("5", "SmartRun types"), ("1", "sheet-level citation per claim")),
         "replaces_heading": "What it replaces", "replaces": [],
-        "built_today": "", "next": "Engineer accounts, revision compare",
+        "built_today": "", "next": "Okta accounts; integration with Vega and models",
         "url": "[BILL URL]", "url_note": "",
     },
     {
@@ -96,7 +96,7 @@ SEED_APPS = [
     },
     {
         "name": "Supplier360", "slug": "supplier360", "short_name": "S360",
-        "eyebrow": "Supplier Performance", "stage": "Clear to Build", "status": "Prototype", "status_detail": "",
+        "eyebrow": "Supplier Performance", "stage": "Clear to Build", "status": "Prototype", "status_detail": "", "enterprise": True,
         "tagline": "One controlled workspace for supplier quality, commercial recovery and performance.",
         "long_description": "",
         "modules": _m(("Action center", ""), ("Rejections & 8D", ""), ("Invoice inbox", "Three-way match."), ("Scorecards & 360\u00b0 hubs", "")),

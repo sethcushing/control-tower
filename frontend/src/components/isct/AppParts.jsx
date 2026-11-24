@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Lock } from "lucide-react";
+import { ArrowUpRight, Info } from "lucide-react";
 import { hasUrl, pad2 } from "@/lib/api";
 import { Eyebrow } from "./Primitives";
 
@@ -62,7 +62,7 @@ export const AppActions = ({ app, testPrefix, showLearnMore = true }) => (
       <Link data-testid={`${testPrefix}-learn-more`} to={`/apps/${app.slug}`} className="btn-outline">Learn more</Link>
     )}
     {app.url_note && hasUrl(app.url) && (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-v-mute"><Lock size={12} /> {app.url_note}</span>
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-v-mute"><Info size={12} /> {app.url_note}</span>
     )}
   </div>
 );
