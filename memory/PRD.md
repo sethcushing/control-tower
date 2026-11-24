@@ -44,6 +44,8 @@ User choices: admin sets temporary passwords (forced change at first sign-in); E
 
 - All 12 apps now complete: filled Purpose, module one-liners, replaces lists and Built today for 9 apps from the overview PDFs (TEH, BILL) and the app screenshots; Supplier Capacity Portal stats set to structural counts from its screens. VLE overview PDF host returned 503, so VLE text came from its screenshots.
 
+- PDF app pages re-laid out to remove dead space: stats now sit directly under the screenshots, followed by a Built today card sized to its text; Purpose added to the left column; "One stack. Every app." chips placed in whichever column has room (shown whole or not at all).
+
 ## Backlog
 - P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.
 - P1: Delete-user endpoint; soft-delete orphaned files.

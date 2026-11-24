@@ -204,6 +204,11 @@ def _app_page(c, app, index, load, page):
             c.setFillColor(ORANGE)
             c.circle(M + 3, y - 6, 2, stroke=0, fill=1)
             y = _para(c, escape(r), M + 12, y, left_w - 12, _style(9)) - 3
+    purpose = app.get("long_description", "")
+    if purpose and purpose != app.get("tagline") and y > 150:
+        _eyebrow(c, "Purpose", M, y - 14)
+        y = _para(c, escape(purpose), M, y - 22, left_w, _style(9, color=MUTE, leading=12.5))
+    ly = y - 8
     shots = app.get("screenshots", [])
     main_w, main_h = W - rx - M, (W - rx - M) * 9 / 16
     if shots:
@@ -219,17 +224,52 @@ def _app_page(c, app, index, load, page):
             _framed_image(c, reader, ratio, rx + n * (tw + 10), H - 60 - main_h - 22, tw, tw * 9 / 16)
     else:
         _placeholder(c, app["name"], rx, H - 60, main_w, main_h)
+    ry = H - 60 - main_h - (22 + (main_w - 30) / 4 * 9 / 16 if len(shots) > 1 else 22) - 14
     stats = [s for s in app.get("stats", []) if s.get("value")][:4]
     sw = (main_w - 30) / 4
     for n, s in enumerate(stats):
         x = rx + n * (sw + 10)
         c.setFillColor(SURFACE)
         c.setStrokeColor(LINE)
-        c.roundRect(x, 40, sw, 62, 8, stroke=1, fill=1)
+        c.roundRect(x, ry - 62, sw, 62, 8, stroke=1, fill=1)
         c.setFont("Inter-X", 18)
         c.setFillColor(TEXT)
-        c.drawString(x + 10, 76, s["value"])
-        _para(c, escape(s.get("label", "")), x + 10, 70, sw - 18, _style(7.5, color=MUTE, leading=9))
+        c.drawString(x + 10, ry - 26, s["value"])
+        _para(c, escape(s.get("label", "")), x + 10, ry - 32, sw - 18, _style(7.5, color=MUTE, leading=9))
+    if stats:
+        ry -= 76
+    built = app.get("built_today")
+    if built and ry > 90:
+        p = Paragraph(escape(built), _style(11, "Inter-Semi", leading=14.5))
+        _, ph = p.wrap(main_w - 28, 1000)
+        bh = ph + 42
+        c.setFillColor(HexColor("#0B0A09"))
+        c.setStrokeColor(ORANGE)
+        c.roundRect(rx, ry - bh, main_w, bh, 8, stroke=1, fill=1)
+        _eyebrow(c, "Built today", rx + 14, ry - 20)
+        p.drawOn(c, rx + 14, ry - 28 - ph)
+        ry -= bh + 14
+    for x0, width, top in ((M, left_w, ly), (rx, main_w, ry)):
+        chips, x, y = [], x0, top - 30
+        for s in STACK:
+            w = c.stringWidth(s, "Inter-Semi", 7) + 14
+            if x + w > x0 + width:
+                x, y = x0, y - 19
+            chips.append((s, x, y, w))
+            x += w + 5
+        if chips[-1][2] >= 38:
+            break
+    else:
+        chips = []
+    if chips:
+        _eyebrow(c, "One stack. Every app.", x0, top - 10, MUTE)
+        for s, x, y, w in chips:
+            c.setFillColor(SURFACE)
+            c.setStrokeColor(LINE)
+            c.roundRect(x, y, w, 14, 7, stroke=1, fill=1)
+            c.setFont("Inter-Semi", 7)
+            c.setFillColor(TEXT)
+            c.drawString(x + 7, y + 4.5, s)
     c.showPage()
 
 
