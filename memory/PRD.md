@@ -24,6 +24,7 @@ User choices: admin sets temporary passwords (forced change at first sign-in); E
 - Stages replaced everywhere (landing, portal chips, admin) with 3 buckets: Plan to Build (PCC, Capacity Command Center, Floor Capacity), Clear to Build (Supplier360, VWCC, VLE), Ready to Build (TEH, BILL, DCIT).
 - Screenshots added for Warehouse Command Center (user PNGs), Capacity Command Center (captured from vertiv-capacity preview, 1600x900, Workbook data off) and Supplier360 (user-provided "Supplier Capacity Portal" PNGs, flagged). PCC and DCIT pending user PDFs.
 - PCC screenshots added from 4 user uploads (browser address bar cropped off shots 2-4). DCIT pending.
+- DCIT: 6 screenshots extracted from "Schedule & Assign Screenshots.pdf". Supplier Capacity Portal created as its own app (order 10, Clear to Build, Prototype, minimal details) with the 4 screenshots moved off Supplier360. Vertiv Plant Atlas added (order 11) from the other session's block; its screenshots show REAL plant data on the public landing page (user was warned).
 
 ## Backlog
 - P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.

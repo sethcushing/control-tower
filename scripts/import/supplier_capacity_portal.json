@@ -1,0 +1,28 @@
+{
+  "name": "Supplier Capacity Portal",
+  "slug": "supplier-capacity-portal",
+  "short_name": "SCP",
+  "eyebrow": "Supplier Capacity",
+  "stage": "Clear to Build",
+  "status": "Prototype",
+  "status_detail": "",
+  "tagline": "Reserve supplier capacity against demand and track holds, supplier responses and confirmed commitments in one place.",
+  "long_description": "",
+  "modules": [
+    {"title": "Operations overview", "text": "Demand vs. confirmed capacity and the action queue."},
+    {"title": "Reservations", "text": ""},
+    {"title": "CRA reports", "text": ""},
+    {"title": "Supplier workspace", "text": ""}
+  ],
+  "stats": [],
+  "replaces_heading": "What it replaces",
+  "replaces": [],
+  "built_today": "",
+  "next": "",
+  "url": "",
+  "url_note": "",
+  "icon": "",
+  "screenshots": [],
+  "order": 10,
+  "visible": true
+}

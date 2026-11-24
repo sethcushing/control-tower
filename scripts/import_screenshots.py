@@ -49,6 +49,26 @@ SETS = {
         ("PCC_3.png", "Work Stations: Pelzer 3 Stack Miner Smart Runs board"),
         ("PCC_4.png", "Material Shortage: material inventory across plants and programs"),
     ],
+    "data-center-installation-tracker": [
+        ("DCIT_1.png", "Schedule list: Past Due, This Week and Next Week groups"),
+        ("DCIT_2.png", "Quick update sheet: SmartRun activity status, note, lead and date"),
+        ("DCIT_3.png", "Saved: the schedule list refreshes in place"),
+        ("DCIT_4.png", "Warehouse Move: picking Suite as the destination"),
+        ("DCIT_5.png", "SmartRun picker: choosing the Suite lists its SmartRuns"),
+        ("DCIT_6.png", "Confirmed: quantity moved from warehouse stock to the SmartRun"),
+    ],
+    "supplier-capacity-portal": [
+        ("S360_01-operations-overview.png", "Operations overview"),
+        ("S360_02-reservation-detail.png", "Reservation detail (DEMO-007)"),
+        ("S360_03-cra-snapshot-report.png", "1st Batch CRA report"),
+        ("S360_04-supplier-workspace.png", "Supplier workspace"),
+    ],
+    "vertiv-plant-atlas": [
+        ("VPA_overview.png", "Global Overview with the plant footprint map"),
+        ("VPA_atlas.png", "Plant Atlas cards with completeness and headcount"),
+        ("VPA_passport.png", "Digital Plant Passport for Anderson, SC"),
+        ("VPA_health.png", "Data Health & Sync: import, conflicts and review queue"),
+    ],
     "floor-capacity": [
         ("FC_overview.jpeg", "Overview"),
         ("FC_floor-planner.jpeg", "Floor planner"),

@@ -1,0 +1,37 @@
+{
+  "name": "Vertiv Plant Atlas",
+  "slug": "vertiv-plant-atlas",
+  "short_name": "VPA",
+  "eyebrow": "Manufacturing Footprint",
+  "stage": "Plan to Build",
+  "status": "Live Pilot",
+  "status_detail": "45 plants, roster workbook import",
+  "tagline": "Global manufacturing plant intelligence with a Digital Plant Passport for every plant: footprint, headcount, leadership, KPI owners, launches and data health in one place.",
+  "long_description": "One trusted, editable plant record built from the Manufacturing Site Roster. Not an ERP, MES or HR system replacement.",
+  "modules": [
+    {"title": "Global Overview", "text": "World map of all plants with region, headcount and status totals"},
+    {"title": "Digital Plant Passport", "text": "Full profile per plant with photos, PET teams, edit history and a printable briefing"},
+    {"title": "Plant Atlas & Comparison", "text": "Search, filter and compare up to 4 plants side by side"},
+    {"title": "Data Health & Sync", "text": "Non-destructive workbook import, source conflicts and a review queue"}
+  ],
+  "stats": [
+    {"value": "45", "label": "plants tracked"},
+    {"value": "34", "label": "active plants"},
+    {"value": "11", "label": "planned plants"},
+    {"value": "20,070", "label": "recorded headcount"}
+  ],
+  "replaces_heading": "What it replaces",
+  "replaces": [
+    "Scattered plant roster spreadsheets",
+    "Manually built plant briefing decks",
+    "Emailing around to find plant leaders and KPI owners"
+  ],
+  "built_today": "Manufacturing Site Roster workbook (7 sheets + Launch Readiness Teams), manual edits with full history",
+  "next": "Power BI, ERP and HR connectors; Okta SSO",
+  "url": "https://plant-atlas-1.emergent.host",
+  "url_note": "Login required (admin-created accounts)",
+  "icon": "",
+  "screenshots": [],
+  "order": 11,
+  "visible": true
+}
