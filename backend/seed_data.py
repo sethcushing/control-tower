@@ -28,7 +28,7 @@ SEED_APPS = [
     },
     {
         "name": "Data Center Installation Tracker", "slug": "data-center-installation-tracker", "short_name": "DCIT",
-        "eyebrow": "Data Center Installation", "stage": "Ready to Build", "status": "Live", "status_detail": "DS9, 72 SmartRuns",
+        "eyebrow": "Data Center Installation", "stage": "Ready to Build", "status": "Live", "status_detail": "DS9, Compass, Hut-8, Stack",
         "tagline": "Live visibility into every SmartRun, from receiving to L3 startup, updated by crews from the floor.",
         "long_description": "",
         "modules": _m(("Suites & SmartRuns", ""), ("Missing materials", ""), ("Shipments with photo evidence", ""),
