@@ -25,6 +25,24 @@ SETS = {
         ("VLE_3_Live_Map.jpg", "Live Map: Pelzer plants, trucks coming in and trucks going out to sites"),
         ("VLE_4_Outbound.jpg", "Outbound: finished goods heading to customer sites"),
     ],
+    "warehouse-command-center": [
+        ("VWCC_1-command-center.png", "Command Center"),
+        ("VWCC_2-warehouse-map.png", "Warehouse map"),
+        ("VWCC_3-location-mismatch.png", "Location mismatch"),
+        ("VWCC_4-destination-validation.png", "Destination validation"),
+    ],
+    "capacity-command-center": [
+        ("CAP_1.jpeg", "Executive Dashboard: Global Plant Map"),
+        ("CAP_2.jpeg", "Pelzer: week-by-week capacity grid"),
+        ("CAP_3.jpeg", "Demand & BoM: rough-cut capacity across assembly and feeder sites"),
+        ("CAP_4.jpeg", "Pelzer BoM: META-01 changes vs base"),
+    ],
+    "supplier360": [
+        ("S360_01-operations-overview.png", "Operations overview"),
+        ("S360_02-reservation-detail.png", "Reservation detail (DEMO-007)"),
+        ("S360_03-cra-snapshot-report.png", "1st Batch CRA report"),
+        ("S360_04-supplier-workspace.png", "Supplier workspace"),
+    ],
     "floor-capacity": [
         ("FC_overview.jpeg", "Overview"),
         ("FC_floor-planner.jpeg", "Floor planner"),
