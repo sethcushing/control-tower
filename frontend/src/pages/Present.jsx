@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Maximize, Minimize, X } from "lucide-react";
 import { api, pad2 } from "@/lib/api";
 import { useConfig } from "@/hooks/useConfig";
 import { FullLoader } from "@/components/isct/ProtectedRoute";
+import { VertivMark } from "@/components/isct/Primitives";
 import { AppSlide, ClosingSlide, CoreSlide, CoverSlide, StagesSlide } from "@/components/present/Slides";
 
 const useFullscreen = () => {
@@ -68,7 +69,7 @@ export default function Present() {
     <div className="fixed inset-0 overflow-hidden bg-v-ink" data-testid="present-page">
       <div className="absolute left-0 top-0 z-10 h-1 bg-v-orange transition-[width] duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
       <div className="absolute left-[5vw] top-[3vh] z-10 flex items-center gap-4 text-sm">
-        <span className="font-extrabold tracking-[5px] text-v-text">VERTIV</span>
+        <VertivMark />
         <span className="text-v-mute">ISCT · Infrastructure Solutions Control Tower</span>
       </div>
       <div key={index} className="h-full w-full animate-rise">{slides[index]}</div>

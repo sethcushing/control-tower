@@ -31,9 +31,11 @@ export const SectionTitle = ({ eyebrow, title, light = false, className = "" }) 
   </div>
 );
 
+const VERTIV_LOGO = "https://customer-assets-eiarnc6j.emergentagent.net/job_control-tower-28--69v222c5/artifacts/9b009d76cc9e602f_download%20%281%29.webp";
+
 export const VertivMark = ({ className = "" }) => (
-  <span className={`text-sm font-extrabold tracking-[5px] text-v-text ${className}`} aria-label="Vertiv">
-    VERTIV
+  <span className={`relative inline-block h-6 w-[98px] overflow-hidden align-middle ${className}`} role="img" aria-label="Vertiv" data-testid="vertiv-logo">
+    <img src={VERTIV_LOGO} alt="" className="absolute max-w-none" style={{ width: 112.5, height: 65.5, left: -7.5, top: -20.5, filter: "invert(1)", mixBlendMode: "screen" }} />
   </span>
 );
 
