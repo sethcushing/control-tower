@@ -1,0 +1,24 @@
+{
+  "summary": "Frontend-only test of the inline SVG Vertiv logo (data-testid vertiv-logo). Checked at 1920px: gate '/', landing after unlocking with Pelzer27!, '/apps/bill', '/login', '/portal', '/admin' (signed in as admin/vertiv2026) and '/present'. On every page the logo is visible, the SVG is 24x24, the VERTIV text is 73px wide and colored #F2F1EE on a dark background. No requests went to the customer-assets host or to any logo file. A 150px close-up shows the circle mark with the V cut-out letting the dark background through. With the sticky header over the light section (#F2F1EE, y=1850) the logo stays visible and legible. At 390px the logo does not overlap anything and there is no horizontal scroll. Landing: logo x 20-125, button starts at 224. Portal: logo 16-121, search 129-276, user menu 284-326. I used one correct gate password, no wrong ones, and changed no data.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Landing sticky header over light sections", "issues": ["The header background is bg-v-ink/75 with backdrop blur. Over #F2F1EE sections it turns mid-grey (about #4a4a4a), which lowers contrast for the logo and the nav text. Everything is still legible. Optional: raise the opacity to /90 or /95."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "VertivMark hardcodes the mask id 'vertiv-mark-cut'. Today only one instance is rendered per page (verified), so it works. If a second instance is added, or the first one is hidden with display:none (for example in a responsive layout), duplicate ids can break the mask in Chrome. Consider React useId() for the mask id, or draw the mark as a single path with fill-rule evenodd so no mask is needed.",
+    "The light mark color is hardcoded as fill='#F2F1EE' instead of currentColor or a theme token. That is fine on the dark headers in use now, but the mark would disappear if VertivMark were ever placed on a light background."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Logo is the inline SVG VertivMark in Primitives.jsx. It is used by SiteHeader, PortalHeader (portal and admin), AuthShell (gate, login, change-password) and Present. The gate password was entered correctly once; there were no wrong attempts.",
+  "rca of the issue": "The earlier logo was an <img> loaded from an external customer-assets host and styled with CSS invert. If that host is blocked (for example on a corporate network) or the image fails to load, the logo disappears. The inline SVG removes that dependency. The user's exact device and network could not be reproduced, but there are now no network requests for the logo at all."
+}

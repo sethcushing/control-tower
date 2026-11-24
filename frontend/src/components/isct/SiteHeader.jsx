@@ -5,7 +5,7 @@ import { ProductName, VertivMark } from "./Primitives";
 export const SiteHeader = () => {
   const { user } = useAuth();
   return (
-    <header className="sticky top-0 z-40 border-b border-v-line/70 bg-v-ink/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-v-line/70 bg-v-ink/95 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link to="/" data-testid="header-home-link" className="flex items-center gap-4">
           <VertivMark />

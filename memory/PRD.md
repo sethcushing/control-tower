@@ -40,6 +40,8 @@ User choices: admin sets temporary passwords (forced change at first sign-in); E
 
 - Header logo: real Vertiv logo (user upload, public asset URL, inverted + screen blend) replaces the text wordmark in site header, portal/admin header, login/gate and presentation mode. DCIT detail "DS9, Compass, Hut-8, Stack"; OCDP detail cleared; Plant Atlas "In ARB review queue".
 
+- Logo replaced with inline SVG mark + VERTIV text (no external asset dependency) after user reported it not visible on demo; iteration_4 passed 100%. Sticky header opacity raised to 95%.
+
 ## Backlog
 - P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.
 - P1: Delete-user endpoint; soft-delete orphaned files.
