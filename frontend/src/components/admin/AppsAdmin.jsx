@@ -5,6 +5,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { api, formatApiError, hasUrl } from "@/lib/api";
 import { AppIcon } from "@/components/isct/AppIcon";
 import { AppEditor, blankApp } from "./AppEditor";
+import { DesignBriefButton } from "./DesignBriefButton";
 
 const Row = ({ app, onEdit, onDelete }) => (
   <tr className="border-b border-v-line last:border-0" data-testid={`admin-app-row-${app.slug}`}>
@@ -51,7 +52,10 @@ export const AppsAdmin = () => {
     <div data-testid="admin-apps-panel">
       <div className="flex items-center justify-between">
         <p className="text-sm text-v-mute">{apps.length} apps · sorted by display order</p>
-        <button onClick={() => setEditing(blankApp(apps.length + 1))} data-testid="admin-new-app" className="btn-orange px-5 py-2"><Plus size={16} /> New app</button>
+        <div className="flex flex-wrap gap-2">
+          <DesignBriefButton />
+          <button onClick={() => setEditing(blankApp(apps.length + 1))} data-testid="admin-new-app" className="btn-orange px-5 py-2"><Plus size={16} /> New app</button>
+        </div>
       </div>
       <div className="mt-5 overflow-x-auto rounded-2xl border border-v-line bg-v-surface">
         <table className="w-full text-left text-sm">

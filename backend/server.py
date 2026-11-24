@@ -19,6 +19,7 @@ from auth import get_current_user, require_admin, optional_user, require_site_ac
 from seed import run_startup_seed
 from seed_data import STAGES, STATUSES
 import storage
+from pdf_export import build_pdf
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -243,6 +244,29 @@ async def serve_file(path: str):
 
 
 # ---------- Portal ----------
+async def load_file(path: str):
+    if path not in FILE_CACHE:
+        FILE_CACHE[path] = await asyncio.to_thread(storage.get_object, path)
+    return FILE_CACHE[path]
+
+
+@api.get("/export/pdf", dependencies=[Depends(require_site_access)])
+async def export_pdf(slug: Optional[str] = None):
+    apps = await db.apps.find({"visible": True}, APP_PROJ).sort("order", 1).to_list(500)
+    if slug:
+        idx = next((i for i, a in enumerate(apps) if a["slug"] == slug), None)
+        if idx is None:
+            raise HTTPException(404, "App not found")
+        apps = [{**apps[idx], "_index": idx + 1}]
+    for a in apps:
+        for s in a.get("screenshots", [])[:5]:
+            await load_file(s["path"])
+    pdf = await asyncio.to_thread(build_pdf, apps, STAGES, lambda p: FILE_CACHE[p], bool(slug))
+    name = f"ISCT_{slug}.pdf" if slug else "ISCT_Portfolio.pdf"
+    return Response(content=pdf, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+# ---------- Portal ----------
 @api.get("/portal/apps")
 async def portal_apps(user: dict = Depends(get_current_user)):
     apps = await db.apps.find({}, APP_PROJ).sort("order", 1).to_list(500)
@@ -384,6 +408,60 @@ async def reset_user_password(user_id: str, body: ResetIn, admin: dict = Depends
 @api.get("/admin/audit")
 async def audit_log(_: dict = Depends(require_admin)):
     return await db.audit.find({}, {"_id": 0}).sort("at", -1).to_list(300)
+
+
+def _app_brief(i: int, a: dict) -> str:
+    mods = "; ".join(f"{m['title']}" + (f" ({m['text']})" if m.get("text") else "") for m in a.get("modules", []) if m.get("title"))
+    stats = "; ".join(f"{s['value']} {s['label']}" for s in a.get("stats", []) if s.get("value"))
+    status = " · ".join(filter(None, [a["status"], a.get("status_detail")]))
+    lines = [f"{i:02d}. {a['name']} ({a.get('short_name', '')}) | {a.get('eyebrow', '')} | Bucket: {a['stage']}" + (" | END TO END VISIBILITY" if a.get("enterprise") else ""),
+             f"    Status: {status}",
+             f"    One-liner: {a.get('tagline', '')}"]
+    if a.get("long_description"):
+        lines.append(f"    Purpose: {a['long_description']}")
+    lines += [f"    Modules: {mods}", f"    Stats: {stats}"]
+    if a.get("replaces"):
+        lines.append(f"    {a.get('replaces_heading') or 'What it replaces'}: {'; '.join(a['replaces'])}")
+    lines.append(f"    Screenshots: {len(a.get('screenshots', []))}" + (f" ({', '.join(s['caption'] for s in a['screenshots'] if s.get('caption'))})" if a.get("screenshots") else " (use a dark placeholder frame)"))
+    return "\n".join(lines)
+
+
+@api.get("/admin/design-brief")
+async def design_brief(_: dict = Depends(require_admin)):
+    apps = await db.apps.find({"visible": True}, APP_PROJ).sort("order", 1).to_list(500)
+    body = "\n\n".join(_app_brief(i, a) for i, a in enumerate(apps, start=1))
+    return {"text": DESIGN_BRIEF.format(count=len(apps), stages=" → ".join(STAGES), apps=body, date=now()[:10])}
+
+
+DESIGN_BRIEF = """Update the design for ISCT (Vertiv Infrastructure Solutions Control Tower) using the current content below. Keep the existing design system exactly; only re-lay out or extend what the new content needs. Use only the facts listed here; do not invent numbers, names or claims.
+
+WHAT ISCT IS
+The front door to the Pelzer 27 prototype operations apps for Vertiv's Infrastructure Solutions business. Part 1: a password-protected landing page that shows off every app. Part 2: a signed-in portal of app tiles (click opens a side panel with description and screenshots; there is no "Open app" button anywhere). Part 3: an admin screen. All content comes from a database, so designs must handle any number of apps and missing screenshots.
+
+DESIGN SYSTEM (do not change)
+- Dark, premium, industrial. Background #121010 with a soft radial orange glow (#4B230D fading to #121010) top-right of hero sections. Secondary surfaces #1E1916, 1px borders #3A322C.
+- Light sections #F2F1EE, cards #FBFAF8, borders #E2DED9. Small orange text on light uses #B4480B (for 4.5:1 contrast).
+- Accent orange #F26B1D. Text #F2F1EE on dark, muted #ADA59D. On light: #171412, muted #5E5852.
+- Inter 400-800. Headings 800 weight, -2px letter-spacing, titles end with a period ("Program Command Center."). Small orange eyebrow labels, uppercase, 4px letter-spacing.
+- Corners 12-16px. Status pills fully rounded, orange background, dark uppercase text, optional detail after a dot.
+- Recurring orange 4px left-border callout labeled TAKEAWAY or PURPOSE.
+- "VERTIV" as plain bold letter-spaced text in the top bar (no logo). Product name "ISCT · Infrastructure Solutions Control Tower". Responsive to phone width, desktop-first.
+
+LANDING PAGE ORDER
+1. Hero: eyebrow "VERTIV · INFRASTRUCTURE SOLUTIONS", headline "Infrastructure Solutions Control Tower." ("Control Tower." orange), subhead "One front door to the apps that run Pelzer 27, from drawing to data hall.", buttons "Open the Portal", "See the apps", "Export PDF"; large outlined "ISCT" lettering.
+2. Stat strip: {count} apps · Pelzer 1-4 · Read · Enrich · Support.
+3. "Built Beside Core IT, Not Inside It." CORE IT → 01 READ → 02 ENRICH → 03 SUPPORT → BACK IN CORE IT, with takeaway "No ISCT app posts transactions to core IT. Orders, receipts, BOMs and financials stay in the systems that own them."
+4. "From Drawing To Data Hall." Three buckets: {stages}. Below them a dark full-width card "End to End Visibility." with the apps marked END TO END VISIBILITY and their one-liners (these apps are not repeated in the buckets).
+5. App showcase: one alternating section per app with number, eyebrow, name, status pill, one-liner, 4 numbered modules, 4 big-number stats, replaces/prevents list, screenshot carousel with lightbox, "Learn more".
+6. "From Prototype To Enterprise." App | Status table, an "One Stack. Every App." architecture card (React UI; FastAPI · Python; AWS infrastructure; Read-only: Oracle ERP · PD Cloud · Snowflake; Okta tile integrated), and a big takeaway "Built fast. Built secure. Built with the floor." about prototype speed with an enterprise mindset: security first, reusable by design, automated self-healing software, validated in real time with real users inside today's process.
+7. Footer: "Vertiv · Pelzer 27 · Infrastructure Solutions Control Tower" and "Internal. Screenshots may show sample data."
+
+CURRENT APPS ({count}, as of {date})
+{apps}
+
+WHAT I NEED
+Show the updated landing page (desktop and phone) and the portal tile grid with this content. Call out anything new or changed since the last version, and flag any app that is missing screenshots, stats or modules.
+"""
 
 
 app.include_router(api)

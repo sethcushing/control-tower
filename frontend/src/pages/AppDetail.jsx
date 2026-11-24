@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
-import { api } from "@/lib/api";
+import { ArrowLeft, FileDown } from "lucide-react";
+import { api, API } from "@/lib/api";
 import { Callout, Eyebrow, StatusPill } from "@/components/isct/Primitives";
 import { SiteFooter, SiteHeader } from "@/components/isct/SiteHeader";
 import { FullLoader } from "@/components/isct/ProtectedRoute";
@@ -51,6 +51,11 @@ export default function AppDetail() {
               <h1 className="heading mt-5 max-w-4xl text-4xl text-v-text sm:text-5xl lg:text-6xl" data-testid="detail-app-name">{app.name}.</h1>
               <div className="mt-5"><StatusPill status={app.status} detail={app.status_detail} testId="detail-status" /></div>
               <p className="mt-6 max-w-2xl text-lg leading-relaxed text-v-mute sm:text-xl">{app.tagline}</p>
+              {app.visible && (
+                <a href={`${API}/export/pdf?slug=${app.slug}`} data-testid="detail-export-pdf-btn" className="btn-outline mt-8">
+                  Export PDF <FileDown size={16} />
+                </a>
+              )}
             </div>
           </section>
           <section className="mx-auto grid max-w-7xl gap-12 px-5 pb-24 sm:px-8 lg:grid-cols-12">
