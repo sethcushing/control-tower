@@ -32,6 +32,8 @@ User choices: admin sets temporary passwords (forced change at first sign-in); E
 
 - PDF export: GET /api/export/pdf (whole portfolio, 14 pages, reportlab + Inter fonts in backend/fonts) and ?slug= for one app; buttons in hero and detail page. Admin "Claude Design brief" button (GET /api/admin/design-brief) builds a paste-ready prompt from current app records.
 
+- PDF cover: "Prepared for" (optional, entered in Export dialog) + export date; footer shows export date. Export now downloads via API call (blob) so it works when the site and API are on different hosts. Supplier360: 6 real screenshots added.
+
 ## Backlog
 - P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.
 - P1: Delete-user endpoint; soft-delete orphaned files.

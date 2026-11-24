@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, FileDown } from "lucide-react";
-import { api, API } from "@/lib/api";
+import { ArrowLeft } from "lucide-react";
+import { api } from "@/lib/api";
+import { ExportPdfButton } from "@/components/isct/ExportPdfButton";
 import { Callout, Eyebrow, StatusPill } from "@/components/isct/Primitives";
 import { SiteFooter, SiteHeader } from "@/components/isct/SiteHeader";
 import { FullLoader } from "@/components/isct/ProtectedRoute";
@@ -52,9 +53,7 @@ export default function AppDetail() {
               <div className="mt-5"><StatusPill status={app.status} detail={app.status_detail} testId="detail-status" /></div>
               <p className="mt-6 max-w-2xl text-lg leading-relaxed text-v-mute sm:text-xl">{app.tagline}</p>
               {app.visible && (
-                <a href={`${API}/export/pdf?slug=${app.slug}`} data-testid="detail-export-pdf-btn" className="btn-outline mt-8">
-                  Export PDF <FileDown size={16} />
-                </a>
+                <ExportPdfButton slug={app.slug} testId="detail-export-pdf-btn" className="mt-8" />
               )}
             </div>
           </section>

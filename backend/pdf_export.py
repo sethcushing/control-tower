@@ -53,7 +53,7 @@ def _chrome(c, page):
     c.setFont("Inter", 8)
     c.setFillColor(MUTE)
     c.drawRightString(W - M, H - 26, "ISCT · Infrastructure Solutions Control Tower")
-    c.drawString(M, 20, "Vertiv · Pelzer 27 · Internal. Screenshots may show sample data.")
+    c.drawString(M, 20, f"Vertiv · Pelzer 27 · Internal. Screenshots may show sample data. · Exported {META['date']}")
     c.drawRightString(W - M, 20, str(page))
 
 
@@ -113,6 +113,15 @@ def _cover(c, apps):
     _eyebrow(c, "Vertiv · Infrastructure Solutions", M, H - 150)
     y = _para(c, 'Infrastructure Solutions <font color="#F26B1D">Control Tower.</font>', M, H - 165, 600, _style(50, "Inter-X", leading=54))
     _para(c, "One front door to the apps that run Pelzer 27, from drawing to data hall.", M, y - 18, 460, _style(15, color=MUTE))
+    meta_y = 205
+    blocks = [("Prepared for", META["prepared_for"])] if META["prepared_for"] else []
+    blocks.append(("Exported", META["date"]))
+    for i, (k, v) in enumerate(blocks):
+        x = M + i * 300
+        c.setFillColor(ORANGE)
+        c.rect(x, meta_y - 30, 3, 40, stroke=0, fill=1)
+        _eyebrow(c, k, x + 12, meta_y)
+        _para(c, escape(v), x + 12, meta_y - 6, 270, _style(13, "Inter-Semi"))
     y = 120
     for i, (v, l) in enumerate(((str(len(apps)), "Apps in the portfolio"), ("Pelzer 1–4", "Program footprint"), ("Read · Enrich · Support", "Operating model"))):
         x = M + i * 235
@@ -264,7 +273,11 @@ def _closing(c, apps, page):
     c.showPage()
 
 
-def build_pdf(apps, stages, load, single=False) -> bytes:
+META = {"date": "", "prepared_for": ""}
+
+
+def build_pdf(apps, stages, load, single=False, prepared_for="", date="") -> bytes:
+    META.update(date=date, prepared_for=prepared_for.strip()[:80])
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=(W, H))
     c.setTitle("ISCT · Infrastructure Solutions Control Tower")

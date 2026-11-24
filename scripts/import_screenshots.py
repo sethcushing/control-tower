@@ -38,10 +38,12 @@ SETS = {
         ("CAP_4.jpeg", "Pelzer BoM: META-01 changes vs base"),
     ],
     "supplier360": [
-        ("S360_01-operations-overview.png", "Operations overview"),
-        ("S360_02-reservation-detail.png", "Reservation detail (DEMO-007)"),
-        ("S360_03-cra-snapshot-report.png", "1st Batch CRA report"),
-        ("S360_04-supplier-workspace.png", "Supplier workspace"),
+        ("S360real_action-center.png", "Action center"),
+        ("S360real_8d-rejections.png", "Rejections & 8D"),
+        ("S360real_invoice-inbox.png", "Invoice inbox: three-way match"),
+        ("S360real_scorecards.png", "Supplier scorecards"),
+        ("S360real_supplier-hub.png", "Supplier 360° hub"),
+        ("S360real_ap-workbench.png", "AP workbench"),
     ],
     "program-command-center": [
         ("PCC_1.png", "Programs: every active program across plants"),

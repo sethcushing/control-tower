@@ -258,7 +258,7 @@ async def load_file(path: str):
 
 
 @api.get("/export/pdf", dependencies=[Depends(require_site_access)])
-async def export_pdf(slug: Optional[str] = None):
+async def export_pdf(slug: Optional[str] = None, prepared_for: str = ""):
     apps = await db.apps.find({"visible": True}, APP_PROJ).sort("order", 1).to_list(500)
     if slug:
         idx = next((i for i, a in enumerate(apps) if a["slug"] == slug), None)
@@ -268,7 +268,8 @@ async def export_pdf(slug: Optional[str] = None):
     for a in apps:
         for s in a.get("screenshots", [])[:5]:
             await load_file(s["path"])
-    pdf = await asyncio.to_thread(build_pdf, apps, STAGES, lambda p: FILE_CACHE[p], bool(slug))
+    date = datetime.now(timezone.utc).strftime("%B %d, %Y").replace(" 0", " ")
+    pdf = await asyncio.to_thread(build_pdf, apps, STAGES, lambda p: FILE_CACHE[p], bool(slug), prepared_for, date)
     name = f"ISCT_{slug}.pdf" if slug else "ISCT_Portfolio.pdf"
     return Response(content=pdf, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
