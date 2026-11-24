@@ -23,6 +23,7 @@ User choices: admin sets temporary passwords (forced change at first sign-in); E
 - Gallery frame changed to 16:9 so screenshots are not cropped.
 - Stages replaced everywhere (landing, portal chips, admin) with 3 buckets: Plan to Build (PCC, Capacity Command Center, Floor Capacity), Clear to Build (Supplier360, VWCC, VLE), Ready to Build (TEH, BILL, DCIT).
 - Screenshots added for Warehouse Command Center (user PNGs), Capacity Command Center (captured from vertiv-capacity preview, 1600x900, Workbook data off) and Supplier360 (user-provided "Supplier Capacity Portal" PNGs, flagged). PCC and DCIT pending user PDFs.
+- PCC screenshots added from 4 user uploads (browser address bar cropped off shots 2-4). DCIT pending.
 
 ## Backlog
 - P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.

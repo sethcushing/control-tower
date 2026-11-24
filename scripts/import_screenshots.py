@@ -43,6 +43,12 @@ SETS = {
         ("S360_03-cra-snapshot-report.png", "1st Batch CRA report"),
         ("S360_04-supplier-workspace.png", "Supplier workspace"),
     ],
+    "program-command-center": [
+        ("PCC_1.png", "Programs: every active program across plants"),
+        ("PCC_2.png", "Smart Run 2: product progress by station"),
+        ("PCC_3.png", "Work Stations: Pelzer 3 Stack Miner Smart Runs board"),
+        ("PCC_4.png", "Material Shortage: material inventory across plants and programs"),
+    ],
     "floor-capacity": [
         ("FC_overview.jpeg", "Overview"),
         ("FC_floor-planner.jpeg", "Floor planner"),
