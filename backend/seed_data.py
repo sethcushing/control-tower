@@ -1,4 +1,4 @@
-STAGES = ["Engineer & Source", "Plan & Build", "Store & Stage", "Move", "Install"]
+STAGES = ["Plan to Build", "Clear to Build", "Ready to Build"]
 STATUSES = ["Live Data", "Live Pilot", "Pilot-Ready", "Live Training", "Prototype", "Coming Soon"]
 
 
@@ -13,7 +13,7 @@ def _s(*items):
 SEED_APPS = [
     {
         "name": "Program Command Center", "slug": "program-command-center", "short_name": "PCC",
-        "eyebrow": "Manufacturing Programs", "stage": "Plan & Build", "status": "Live Data", "status_detail": "",
+        "eyebrow": "Manufacturing Programs", "stage": "Plan to Build", "status": "Live Data", "status_detail": "",
         "tagline": "One live view of every manufacturing program, read from Oracle EBS and PD Cloud, from the daily build to the supplier about to slip.",
         "long_description": "",
         "modules": _m(("Plants", "Health, staffing and 90-day capacity load."),
@@ -28,7 +28,7 @@ SEED_APPS = [
     },
     {
         "name": "Data Center Installation Tracker", "slug": "data-center-installation-tracker", "short_name": "DCIT",
-        "eyebrow": "Data Center Installation", "stage": "Install", "status": "Live Pilot", "status_detail": "DS9, 72 SmartRuns",
+        "eyebrow": "Data Center Installation", "stage": "Ready to Build", "status": "Live Pilot", "status_detail": "DS9, 72 SmartRuns",
         "tagline": "Live visibility into every SmartRun, from receiving to L3 startup, updated by crews from the floor.",
         "long_description": "",
         "modules": _m(("Suites & SmartRuns", ""), ("Missing materials", ""), ("Shipments with photo evidence", ""),
@@ -40,7 +40,7 @@ SEED_APPS = [
     },
     {
         "name": "Tier Execution Hub", "slug": "tier-execution-hub", "short_name": "TEH",
-        "eyebrow": "Tier Meetings", "stage": "Plan & Build", "status": "Prototype", "status_detail": "",
+        "eyebrow": "Tier Meetings", "stage": "Ready to Build", "status": "Prototype", "status_detail": "",
         "tagline": "Tier 1\u20134 and Functional Tier meetings, moved from paper boards to live digital boards.",
         "long_description": "",
         "modules": _m(("Command Center", ""), ("Guided meetings", ""), ("Action plans", ""), ("Escalations & Andon", "")),
@@ -51,7 +51,7 @@ SEED_APPS = [
     },
     {
         "name": "Warehouse Command Center", "slug": "warehouse-command-center", "short_name": "VWCC",
-        "eyebrow": "Warehouse", "stage": "Store & Stage", "status": "Pilot-Ready", "status_detail": "",
+        "eyebrow": "Warehouse", "stage": "Clear to Build", "status": "Pilot-Ready", "status_detail": "",
         "tagline": "A digital twin of the warehouse: what we have, where it is, who it belongs to and where it goes next.",
         "long_description": "",
         "modules": _m(("Command Center", "8 live KPIs."), ("Warehouse map", ""), ("Inventory & inbound", ""), ("Production & outbound", "")),
@@ -63,7 +63,7 @@ SEED_APPS = [
     },
     {
         "name": "Vertiv Logistic Engine", "slug": "vertiv-logistic-engine", "short_name": "VLE",
-        "eyebrow": "Logistics", "stage": "Move", "status": "Pilot-Ready", "status_detail": "",
+        "eyebrow": "Logistics", "stage": "Clear to Build", "status": "Pilot-Ready", "status_detail": "",
         "tagline": "One view of every truck: what's coming, what it carries, which facility and dock, and when it's unloaded.",
         "long_description": "Not a TMS, WMS or ERP replacement.",
         "modules": _m(("Dashboard & schedule", ""), ("Routing & dock picker", ""), ("Outbound & live map", ""), ("History", "")),
@@ -74,7 +74,7 @@ SEED_APPS = [
     },
     {
         "name": "BILL \u2014 Build Intelligence & Learning Liaison", "slug": "bill", "short_name": "BILL",
-        "eyebrow": "Engineering Knowledge", "stage": "Engineer & Source", "status": "Live Training", "status_detail": "",
+        "eyebrow": "Engineering Knowledge", "stage": "Ready to Build", "status": "Live Training", "status_detail": "",
         "tagline": "AI answers from controlled drawings, work instructions and BOMs, cited to the exact sheet.",
         "long_description": "",
         "modules": _m(("Ask BILL", ""), ("Highlight in drawing", ""), ("Training Mode", ""), ("Part index", "")),
@@ -85,7 +85,7 @@ SEED_APPS = [
     },
     {
         "name": "Capacity Command Center", "slug": "capacity-command-center", "short_name": "CAP",
-        "eyebrow": "Plant Capacity", "stage": "Plan & Build", "status": "Prototype", "status_detail": "",
+        "eyebrow": "Plant Capacity", "stage": "Plan to Build", "status": "Prototype", "status_detail": "",
         "tagline": "A living, time-aware floor plan for Pelzer 1\u20133: assign bays to programs and see the impact before committing.",
         "long_description": "",
         "modules": _m(("Overview", ""), ("Floor planner", ""), ("What-If Lab", ""), ("Workbook import", "With cell-level provenance.")),
@@ -96,7 +96,7 @@ SEED_APPS = [
     },
     {
         "name": "Supplier360", "slug": "supplier360", "short_name": "S360",
-        "eyebrow": "Supplier Performance", "stage": "Engineer & Source", "status": "Prototype", "status_detail": "",
+        "eyebrow": "Supplier Performance", "stage": "Clear to Build", "status": "Prototype", "status_detail": "",
         "tagline": "One controlled workspace for supplier quality, commercial recovery and performance.",
         "long_description": "",
         "modules": _m(("Action center", ""), ("Rejections & 8D", ""), ("Invoice inbox", "Three-way match."), ("Scorecards & 360\u00b0 hubs", "")),

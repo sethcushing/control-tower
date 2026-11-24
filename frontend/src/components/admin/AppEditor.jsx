@@ -10,7 +10,7 @@ import { IconUploader, ScreenshotManager } from "./ScreenshotManager";
 const four = (list, blank) => [0, 1, 2, 3].map((i) => ({ ...blank, ...(list?.[i] || {}) }));
 
 export const blankApp = (order) => ({
-  name: "", slug: "", short_name: "", eyebrow: "", stage: "Plan & Build", status: "Prototype", status_detail: "",
+  name: "", slug: "", short_name: "", eyebrow: "", stage: "Plan to Build", status: "Prototype", status_detail: "",
   tagline: "", long_description: "", modules: [], stats: [], replaces_heading: "What it replaces", replaces: [],
   built_today: "", next: "", url: "", url_note: "", icon: "", screenshots: [], order, visible: true,
 });

@@ -7,7 +7,7 @@ export const StageFlow = ({ stages, apps }) => (
   <section className="bg-v-paper" data-testid="stage-flow-section">
     <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
       <SectionTitle light eyebrow="The value chain" title="From Drawing To Data Hall." />
-      <ol className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <ol className="mt-14 grid gap-3 md:grid-cols-3">
         {stages.map((stage, i) => {
           const inStage = apps.filter((a) => a.stage === stage);
           return (

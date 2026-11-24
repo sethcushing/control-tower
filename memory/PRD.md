@@ -21,6 +21,7 @@ User choices: admin sets temporary passwords (forced change at first sign-in); E
 - Screenshots (4 each, saved into object storage with captions) attached to Tier Execution Hub, BILL, Vertiv Logistic Engine; images re-hosted, not hotlinked. Script: /app/scripts/import_screenshots.py (source files in /app/scripts/import).
 - New 9th app "Floor Capacity" (Plan & Build, Prototype, no URL yet) created from the pelzer-brief PDF, with 4 screenshots. User chose to keep it separate from app #7 Capacity Command Center.
 - Gallery frame changed to 16:9 so screenshots are not cropped.
+- Stages replaced everywhere (landing, portal chips, admin) with 3 buckets: Plan to Build (PCC, Capacity Command Center, Floor Capacity), Clear to Build (Supplier360, VWCC, VLE), Ready to Build (TEH, BILL, DCIT).
 
 ## Backlog
 - P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.
