@@ -6,11 +6,11 @@ import { Callout, Eyebrow, StatusPill } from "@/components/isct/Primitives";
 import { SiteFooter, SiteHeader } from "@/components/isct/SiteHeader";
 import { FullLoader } from "@/components/isct/ProtectedRoute";
 import { ScreenshotGallery } from "@/components/isct/ScreenshotGallery";
-import { AppActions, ModuleList, ReplacesList, StatGrid } from "@/components/isct/AppParts";
+import { ModuleList, ReplacesList, StatGrid } from "@/components/isct/AppParts";
 
 const Roadmap = ({ app }) => (
   <div className="grid gap-3 sm:grid-cols-2">
-    {[["Built today", app.built_today || app.status], ["Next", app.next || "—"]].map(([k, v]) => (
+    {[["Status", [app.status, app.status_detail].filter(Boolean).join(" · ")], ["Built today", app.built_today]].filter(([, v]) => v).map(([k, v]) => (
       <div key={k} className="rounded-xl border border-v-line bg-v-surface p-5">
         <Eyebrow>{k}</Eyebrow>
         <p className="mt-2 text-base font-semibold text-v-text">{v}</p>
@@ -51,7 +51,6 @@ export default function AppDetail() {
               <h1 className="heading mt-5 max-w-4xl text-4xl text-v-text sm:text-5xl lg:text-6xl" data-testid="detail-app-name">{app.name}.</h1>
               <div className="mt-5"><StatusPill status={app.status} detail={app.status_detail} testId="detail-status" /></div>
               <p className="mt-6 max-w-2xl text-lg leading-relaxed text-v-mute sm:text-xl">{app.tagline}</p>
-              <div className="mt-8"><AppActions app={app} testPrefix={tp} showLearnMore={false} /></div>
             </div>
           </section>
           <section className="mx-auto grid max-w-7xl gap-12 px-5 pb-24 sm:px-8 lg:grid-cols-12">

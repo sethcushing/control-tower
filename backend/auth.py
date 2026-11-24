@@ -61,6 +61,32 @@ def clear_session(response: Response):
         response.delete_cookie(key, path="/", secure=True, samesite="none", httponly=True)
 
 
+GATE_DAYS = 30
+
+
+def issue_gate(response: Response):
+    _set_cookie(response, "site_gate", _token("site", "gate", timedelta(days=GATE_DAYS)), GATE_DAYS * 86400)
+
+
+def _has_gate(request: Request) -> bool:
+    token = request.cookies.get("site_gate")
+    if not token:
+        return False
+    try:
+        return jwt.decode(token, _secret(), algorithms=[JWT_ALGORITHM]).get("type") == "gate"
+    except jwt.InvalidTokenError:
+        return False
+
+
+async def has_site_access(request: Request) -> bool:
+    return _has_gate(request) or bool(await _user_from_request(request))
+
+
+async def require_site_access(request: Request):
+    if not await has_site_access(request):
+        raise HTTPException(401, "Site password required")
+
+
 def public_user(user: dict) -> dict:
     return {k: user.get(k) for k in ("id", "username", "email", "name", "role", "active", "must_change_password", "auth_provider", "created_at", "last_login")}
 

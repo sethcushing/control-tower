@@ -13,18 +13,17 @@ const AppLink = ({ app, dark = false }) => (
 
 const EnterpriseCard = ({ apps }) => (
   <div className="mt-3 rounded-2xl border border-v-ink bg-v-ink p-6 sm:p-8" data-testid="stage-enterprise">
-    <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-      <div>
-        <span className="eyebrow text-v-orange">Across every stage</span>
-        <p className="heading mt-4 text-2xl text-v-text" style={{ letterSpacing: "-1px" }}>Enterprise Layer.</p>
-        <p className="mt-2 text-sm text-v-mute">Supports Plan, Clear and Ready to Build.</p>
-      </div>
-      <ul className="flex flex-wrap gap-2">
-        {apps.map((a) => (
-          <li key={a.id} className="rounded-full border border-v-line px-4 py-2"><AppLink app={a} dark /></li>
-        ))}
-      </ul>
-    </div>
+    <span className="eyebrow text-v-orange">Across every stage</span>
+    <p className="heading mt-4 text-2xl text-v-text" style={{ letterSpacing: "-1px" }}>End to End Visibility.</p>
+    <p className="mt-2 text-sm text-v-mute">Supports Plan, Clear and Ready to Build.</p>
+    <ul className="mt-6 grid gap-3 md:grid-cols-3">
+      {apps.map((a) => (
+        <li key={a.id} className="rounded-xl border border-v-line bg-v-surface p-5" data-testid={`enterprise-app-${a.slug}`}>
+          <AppLink app={a} dark />
+          <p className="mt-2 text-sm leading-relaxed text-v-mute">{a.tagline}</p>
+        </li>
+      ))}
+    </ul>
   </div>
 );
 

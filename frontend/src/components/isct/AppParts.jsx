@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Info } from "lucide-react";
-import { hasUrl, pad2 } from "@/lib/api";
+import { pad2 } from "@/lib/api";
 import { Eyebrow } from "./Primitives";
 
 export const ModuleList = ({ modules = [], testPrefix }) => (
@@ -44,25 +43,8 @@ export const ReplacesList = ({ app, testPrefix }) => {
   );
 };
 
-export const OpenAppButton = ({ app, testId, onOpen }) => {
-  if (!hasUrl(app.url)) {
-    return <span data-testid={testId} aria-disabled="true" className="btn-outline cursor-not-allowed opacity-60">Coming soon</span>;
-  }
-  return (
-    <a data-testid={testId} href={app.url} target="_blank" rel="noopener noreferrer" onClick={onOpen} className="btn-orange">
-      Open app <ArrowUpRight size={16} />
-    </a>
-  );
-};
-
-export const AppActions = ({ app, testPrefix, showLearnMore = true }) => (
+export const AppActions = ({ app, testPrefix }) => (
   <div className="flex flex-wrap items-center gap-3">
-    <OpenAppButton app={app} testId={`${testPrefix}-open-app`} />
-    {showLearnMore && (
-      <Link data-testid={`${testPrefix}-learn-more`} to={`/apps/${app.slug}`} className="btn-outline">Learn more</Link>
-    )}
-    {app.url_note && hasUrl(app.url) && (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-v-mute"><Info size={12} /> {app.url_note}</span>
-    )}
+    <Link data-testid={`${testPrefix}-learn-more`} to={`/apps/${app.slug}`} className="btn-outline">Learn more</Link>
   </div>
 );

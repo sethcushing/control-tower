@@ -3,9 +3,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { AppIcon } from "@/components/isct/AppIcon";
 import { Eyebrow, StatusPill } from "@/components/isct/Primitives";
 import { ScreenshotGallery } from "@/components/isct/ScreenshotGallery";
-import { OpenAppButton } from "@/components/isct/AppParts";
 
-export const AppInfoPanel = ({ app, onClose, onOpen }) => (
+export const AppInfoPanel = ({ app, onClose }) => (
   <Sheet open={!!app} onOpenChange={(o) => { if (!o) onClose(); }}>
     <SheetContent data-testid="app-info-panel" className="w-full overflow-y-auto border-v-line bg-v-ink sm:max-w-lg">
       {app && (
@@ -20,7 +19,6 @@ export const AppInfoPanel = ({ app, onClose, onOpen }) => (
           {app.long_description && <p className="mt-4 text-sm leading-relaxed text-v-text">{app.long_description}</p>}
           <div className="mt-6"><ScreenshotGallery app={app} testPrefix="info-panel" /></div>
           <div className="mt-8 flex flex-wrap gap-3">
-            <OpenAppButton app={app} testId="info-panel-open-app" onOpen={() => onOpen(app)} />
             <Link to={`/apps/${app.slug}`} data-testid="info-panel-learn-more" className="btn-outline">Learn more</Link>
           </div>
         </>

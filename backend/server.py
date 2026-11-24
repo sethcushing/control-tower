@@ -1,4 +1,5 @@
 import asyncio
+import hmac
 import logging
 import os
 import re
@@ -14,7 +15,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from db import db, client
 import auth
-from auth import get_current_user, require_admin, optional_user
+from auth import get_current_user, require_admin, optional_user, require_site_access
 from seed import run_startup_seed
 from seed_data import STAGES, STATUSES
 import storage
@@ -107,6 +108,10 @@ class LoginIn(BaseModel):
     password: str
 
 
+class GateIn(BaseModel):
+    password: str
+
+
 class ChangePasswordIn(BaseModel):
     current_password: str
     new_password: str = Field(min_length=8)
@@ -153,7 +158,25 @@ async def login(body: LoginIn, request: Request, response: Response):
     await auth.clear_failures(key)
     await db.users.update_one({"id": user["id"]}, {"$set": {"last_login": now()}})
     auth.issue_session(response, user["id"])
+    auth.issue_gate(response)
     return auth.public_user(user)
+
+
+@api.get("/gate")
+async def gate_status(request: Request):
+    return {"ok": await auth.has_site_access(request)}
+
+
+@api.post("/gate")
+async def gate_unlock(body: GateIn, request: Request, response: Response):
+    key = auth.client_key(request, "__site_gate__")
+    await auth.check_lockout(key)
+    if not hmac.compare_digest(body.password.encode(), os.environ["SITE_PASSWORD"].encode()):
+        await auth.record_failure(key)
+        raise HTTPException(401, "Incorrect password")
+    await auth.clear_failures(key)
+    auth.issue_gate(response)
+    return {"ok": True}
 
 
 @api.post("/auth/refresh")
@@ -192,12 +215,12 @@ async def config():
     return {"stages": STAGES, "statuses": STATUSES}
 
 
-@api.get("/public/apps")
+@api.get("/public/apps", dependencies=[Depends(require_site_access)])
 async def public_apps():
     return await db.apps.find({"visible": True}, APP_PROJ).sort("order", 1).to_list(500)
 
 
-@api.get("/apps/{slug}")
+@api.get("/apps/{slug}", dependencies=[Depends(require_site_access)])
 async def app_detail(slug: str, user=Depends(optional_user)):
     doc = await db.apps.find_one({"slug": slug}, APP_PROJ)
     if not doc or (not doc.get("visible") and not user):
@@ -205,14 +228,14 @@ async def app_detail(slug: str, user=Depends(optional_user)):
     return doc
 
 
-@api.get("/files/{path:path}")
+@api.get("/files/{path:path}", dependencies=[Depends(require_site_access)])
 async def serve_file(path: str):
     record = await db.files.find_one({"storage_path": path, "is_deleted": False})
     if not record:
         raise HTTPException(404, "File not found")
     data, ctype = await asyncio.to_thread(storage.get_object, path)
     return Response(content=data, media_type=record.get("content_type") or ctype,
-                    headers={"Cache-Control": "public, max-age=86400"})
+                    headers={"Cache-Control": "private, max-age=86400"})
 
 
 # ---------- Portal ----------

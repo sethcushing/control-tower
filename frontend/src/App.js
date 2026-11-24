@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/context/AuthContext";
 import { ProtectedRoute } from "@/components/isct/ProtectedRoute";
+import { SiteGate } from "@/components/isct/SiteGate";
 import Landing from "@/pages/Landing";
 import AppDetail from "@/pages/AppDetail";
 import Login from "@/pages/Login";
@@ -16,8 +17,8 @@ function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/apps/:slug" element={<AppDetail />} />
+            <Route path="/" element={<SiteGate><Landing /></SiteGate>} />
+            <Route path="/apps/:slug" element={<SiteGate><AppDetail /></SiteGate>} />
             <Route path="/login" element={<Login />} />
             <Route path="/change-password" element={<ProtectedRoute><ChangePassword /></ProtectedRoute>} />
             <Route path="/portal" element={<ProtectedRoute><Portal /></ProtectedRoute>} />
