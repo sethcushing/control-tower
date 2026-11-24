@@ -42,6 +42,8 @@ User choices: admin sets temporary passwords (forced change at first sign-in); E
 
 - Logo replaced with inline SVG mark + VERTIV text (no external asset dependency) after user reported it not visible on demo; iteration_4 passed 100%. Sticky header opacity raised to 95%.
 
+- All 12 apps now complete: filled Purpose, module one-liners, replaces lists and Built today for 9 apps from the overview PDFs (TEH, BILL) and the app screenshots; Supplier Capacity Portal stats set to structural counts from its screens. VLE overview PDF host returned 503, so VLE text came from its screenshots.
+
 ## Backlog
 - P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.
 - P1: Delete-user endpoint; soft-delete orphaned files.
