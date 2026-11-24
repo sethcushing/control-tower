@@ -31,7 +31,7 @@ const Architecture = () => (
   <div className="rounded-2xl bg-v-ink p-6 sm:p-8" data-testid="architecture-card">
     <span className="eyebrow text-v-orange">Architecture</span>
     <p className="heading mt-4 text-3xl text-v-text" style={{ letterSpacing: "-1.5px" }}>One Stack. Every App.</p>
-    <ul className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+    <ul className="mt-6 space-y-2">
       {STACK.map(({ icon: Icon, label }) => (
         <li key={label} className="flex items-center gap-3 rounded-xl border border-v-line bg-v-surface px-4 py-3 text-sm font-semibold text-v-text">
           <Icon size={18} className="shrink-0 text-v-orange" aria-hidden="true" /> {label}
