@@ -235,9 +235,9 @@ def _closing(c, apps, page):
         c.line(M, y, M + 400, y)
         c.setFont("Inter-Semi", 9)
         c.setFillColor(TEXT)
-        c.drawString(M, y - row_h + 5, a["name"][:40])
+        c.drawString(M, y - row_h + 5, a["name"].split(" \u2014 ")[0][:40])
         c.setFillColor(MUTE)
-        c.drawString(M + 215, y - row_h + 5, " · ".join(filter(None, [a["status"], a.get("status_detail")]))[:40])
+        c.drawString(M + 215, y - row_h + 5, " · ".join(filter(None, [a["status"], a.get("status_detail")]))[:44])
         y -= row_h
     x = M + 430
     c.setFillColor(SURFACE)

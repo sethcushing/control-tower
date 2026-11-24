@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowRight, FileDown } from "lucide-react";
 import { API } from "@/lib/api";
+import { toast } from "sonner";
 import { Eyebrow } from "@/components/isct/Primitives";
 
 export const Hero = () => {
@@ -28,7 +29,7 @@ export const Hero = () => {
           <button type="button" onClick={scrollToApps} data-testid="hero-see-apps-btn" className="btn-outline">
             See the apps <ArrowDown size={16} />
           </button>
-          <a href={`${API}/export/pdf`} data-testid="hero-export-pdf-btn" className="btn-outline">
+          <a href={`${API}/export/pdf`} onClick={() => toast("Preparing your PDF… it downloads in a few seconds")} data-testid="hero-export-pdf-btn" className="btn-outline">
             Export PDF <FileDown size={16} />
           </a>
         </div>

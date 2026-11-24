@@ -55,6 +55,12 @@ MAX_UPLOAD = 10 * 1024 * 1024
 FILE_CACHE: dict = {}
 
 
+def cache_put(path: str, value):
+    if len(FILE_CACHE) >= 200:
+        FILE_CACHE.pop(next(iter(FILE_CACHE)))
+    FILE_CACHE[path] = value
+
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -175,6 +181,7 @@ async def gate_unlock(body: GateIn, request: Request, response: Response):
     await auth.check_lockout(key)
     if not hmac.compare_digest(body.password.encode(), os.environ["SITE_PASSWORD"].encode()):
         await auth.record_failure(key, max_failed=20)
+        raise HTTPException(401, "Incorrect password")
     await auth.clear_failures(key)
     auth.issue_gate(response)
     return {"ok": True}
@@ -237,7 +244,7 @@ async def serve_file(path: str):
     cached = FILE_CACHE.get(path)
     if not cached:
         cached = await asyncio.to_thread(storage.get_object, path)
-        FILE_CACHE[path] = cached
+        cache_put(path, cached)
     data, ctype = cached
     return Response(content=data, media_type=record.get("content_type") or ctype,
                     headers={"Cache-Control": "private, max-age=86400"})
@@ -246,7 +253,7 @@ async def serve_file(path: str):
 # ---------- Portal ----------
 async def load_file(path: str):
     if path not in FILE_CACHE:
-        FILE_CACHE[path] = await asyncio.to_thread(storage.get_object, path)
+        cache_put(path, await asyncio.to_thread(storage.get_object, path))
     return FILE_CACHE[path]
 
 

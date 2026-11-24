@@ -1,0 +1,40 @@
+{
+  "summary": "Iteration 3: tested PDF export and the Claude Design brief, plus regression. Backend: 32/32 pytest pass after one fix (new tests/test_pdf_and_brief.py has 10 tests, plus 22 regression tests). I found a CRITICAL REGRESSION and fixed it: POST /api/gate returned 200 and set the site_gate cookie for ANY password, because the gate_unlock change that raised the lockout threshold to 20 dropped the `raise HTTPException(401)` line. I put the line back and the site_gate test now passes. PDF: GET /api/export/pdf returns 200 application/pdf, sent as an attachment named ISCT_Portfolio.pdf, 14 pages (cover, stage page, 11 app pages, roadmap page). It works with the gate cookie or the admin cookie and returns 401 without either. ?slug=bill returns a 1-page ISCT_bill.pdf with the correct index 06. An unknown slug returns 404. I rendered pages 1, 2, 3, 4, 7, 10 and 14 and the bill page to images. The layout is clean with no overlap. Screenshots and thumbnails show (4-5 images per app page). Supplier360 (page 10) shows the 'Screenshots coming soon' placeholder frame. The End to End Visibility card lists PCC, WCC and Supplier360. Design brief: admin gets text of about 12k characters that includes the design system colours, 'End to End Visibility', 'CURRENT APPS (11' and all 11 app names and statuses. Anonymous and gate-only users get 401; a viewer gets 403. UI: the hero Export PDF button and the detail Export PDF button both download the right file. The admin 'Claude Design brief' button opens the dialog with the brief text. Copy shows the toast 'Design brief copied' and the clipboard matches the text. The dialog closes with Esc and opens again. Regression: landing gate unlock, portal info panel and admin app list all work.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/gate", "issue": "FIXED BY TESTER: any wrong password was accepted (200 plus site_gate cookie) because `raise HTTPException(401, 'Incorrect password')` was missing after auth.record_failure(). The site was effectively unprotected. Restored; test_site_gate wrong-password test now passes.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "GET /api/export/pdf", "issue": "Roadmap page (pdf_export._closing) cuts name and status off at 40 characters in the middle of a word: 'BILL — Build Intelligence & Learning Lia' and 'Live Training · Engineers training the m'. Use the short name or the part before ' — ', or wrap the text or add an ellipsis."},
+      {"endpoint": "GET /api/export/pdf", "issue": "FILE_CACHE is unbounded and in memory. It is fine for about 50 images, but memory grows with every uploaded screenshot ever served. A hidden app slug returns 404 (probably intended)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Export PDF (hero)", "issue": "A plain <a href> download gives no loading feedback. The full PDF can take ~10s on a cold cache, so users may click several times. Consider a spinner or toast.", "affected_selectors": ["[data-testid=hero-export-pdf-btn]", "[data-testid=detail-export-pdf-btn]"]}
+    ],
+    "design_issues": [
+      {"screen": "PDF app pages", "issues": ["Large empty band between the thumbnails and the stat cards on app pages (stats are pinned to the bottom). Acceptable, but could be tightened."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_pdf_and_brief.py", "/app/backend/tests/test_site_gate.py", "/app/backend/tests/test_isct_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Review the gate_unlock fix in server.py (restored raise HTTPException(401, 'Incorrect password')). Add a regression check whenever you edit the lockout logic.",
+    "Fix the truncation in the PDF roadmap rows (name and status cut off at 40 characters mid-word).",
+    "Optional: show loading feedback on the Export PDF buttons."
+  ],
+  "critical_code_review_comments": [
+    "server.py gate_unlock: the missing raise made the password check a no-op (fixed)",
+    "pdf_export._closing: a hard [:40] slice instead of measuring and wrapping with stringWidth",
+    "pdf_export._stage_page: app names are drawn with drawString without measuring width. Long names could overflow the column (fine with current data).",
+    "server.py: '# ---------- Portal ----------' header comment appears twice (load_file and export are not portal code)"
+  ],
+  "updated_files": ["/app/backend/server.py (gate_unlock: restored 401 raise)", "/app/backend/tests/test_pdf_and_brief.py (new)"],
+  "success_rate": {"backend": "100% (32/32) after fix", "frontend": "100% of requested flows"},
+  "test_credentials": "admin / vertiv2026; site password Pelzer27! - both work",
+  "seed_data_creation": "4 test_viewer_*@example.com users created (2 by test_pdf_and_brief, 2 by test_isct_api viewer flow) and deleted by exact email in Mongo. 3 wrong gate attempts were recorded (threshold is now 20). test_isct_api again created and deleted TEST_App and left an orphan test PNG upload record.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: REACT_APP_BACKEND_URL=... pytest /app/backend/tests -n 0 (32 tests, ~26s). PDF tests use pymupdf (import fitz) and write output to /tmp/isct_pdf. testids: hero-export-pdf-btn, detail-export-pdf-btn, admin-design-brief, design-brief-dialog, design-brief-text, design-brief-copy. The gate lockout threshold is now 20 per IP."
+}

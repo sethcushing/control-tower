@@ -30,6 +30,8 @@ User choices: admin sets temporary passwords (forced change at first sign-in); E
 
 - Iteration 2 (all pass): site password gate (Pelzer27!, cookie tied to password version, 20-try lockout), Open app removed everywhere (portal tile opens info panel, Recently viewed), End to End Visibility card with taglines, roadmap App|Status + Architecture card + big Takeaway, Plant Atlas "In ARB review", VLE Pilot-Ready "In ARB review queue", file cache + lazy images.
 
+- PDF export: GET /api/export/pdf (whole portfolio, 14 pages, reportlab + Inter fonts in backend/fonts) and ?slug= for one app; buttons in hero and detail page. Admin "Claude Design brief" button (GET /api/admin/design-brief) builds a paste-ready prompt from current app records.
+
 ## Backlog
 - P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.
 - P1: Delete-user endpoint; soft-delete orphaned files.
