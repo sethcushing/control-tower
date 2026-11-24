@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight, MonitorPlay } from "lucide-react";
 import { ExportPdfButton } from "@/components/isct/ExportPdfButton";
 import { Eyebrow } from "@/components/isct/Primitives";
 
@@ -29,6 +29,9 @@ export const Hero = () => {
             See the apps <ArrowDown size={16} />
           </button>
           <ExportPdfButton testId="hero-export-pdf-btn" />
+          <Link to="/present" data-testid="hero-present-btn" className="btn-outline">
+            Present <MonitorPlay size={16} />
+          </Link>
         </div>
       </div>
     </section>

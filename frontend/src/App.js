@@ -10,6 +10,7 @@ import Login from "@/pages/Login";
 import ChangePassword from "@/pages/ChangePassword";
 import Portal from "@/pages/Portal";
 import Admin from "@/pages/Admin";
+import Present from "@/pages/Present";
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
           <Routes>
             <Route path="/" element={<SiteGate><Landing /></SiteGate>} />
             <Route path="/apps/:slug" element={<SiteGate><AppDetail /></SiteGate>} />
+            <Route path="/present" element={<SiteGate><Present /></SiteGate>} />
             <Route path="/login" element={<Login />} />
             <Route path="/change-password" element={<ProtectedRoute><ChangePassword /></ProtectedRoute>} />
             <Route path="/portal" element={<ProtectedRoute><Portal /></ProtectedRoute>} />

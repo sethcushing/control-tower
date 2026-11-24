@@ -1,22 +1,6 @@
 import { Link } from "react-router-dom";
-import { Cloud, Database, KeyRound, Layers, RefreshCcw, Server, ShieldCheck, Users, Zap } from "lucide-react";
 import { SectionTitle } from "@/components/isct/Primitives";
-
-const STACK = [
-  { icon: Layers, label: "React UI" },
-  { icon: Server, label: "FastAPI · Python" },
-  { icon: Cloud, label: "AWS infrastructure" },
-  { icon: Database, label: "Read-only: Oracle ERP · PD Cloud · Snowflake" },
-  { icon: KeyRound, label: "Okta tile integrated" },
-];
-
-const PILLARS = [
-  { icon: Zap, label: "Speed" },
-  { icon: ShieldCheck, label: "Security-first" },
-  { icon: RefreshCcw, label: "Self-healing" },
-  { icon: Layers, label: "Reusable by design" },
-  { icon: Users, label: "Real users, real time" },
-];
+import { PILLARS, STACK, TAKEAWAY_TEXT } from "@/components/isct/content";
 
 const StatusTable = ({ apps }) => (
   <div className="overflow-hidden rounded-2xl border border-v-linel bg-v-card">
@@ -47,7 +31,7 @@ const Architecture = () => (
   <div className="rounded-2xl bg-v-ink p-6 sm:p-8" data-testid="architecture-card">
     <span className="eyebrow text-v-orange">Architecture</span>
     <p className="heading mt-4 text-3xl text-v-text" style={{ letterSpacing: "-1.5px" }}>One Stack. Every App.</p>
-    <ul className="mt-6 space-y-3">
+    <ul className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
       {STACK.map(({ icon: Icon, label }) => (
         <li key={label} className="flex items-center gap-3 rounded-xl border border-v-line bg-v-surface px-4 py-3 text-sm font-semibold text-v-text">
           <Icon size={18} className="shrink-0 text-v-orange" aria-hidden="true" /> {label}
@@ -63,9 +47,7 @@ const BigTakeaway = () => (
     <p className="heading mt-5 max-w-4xl text-4xl text-v-text sm:text-5xl">
       Built fast. Built secure. <span className="text-v-orange">Built with the floor.</span>
     </p>
-    <p className="mt-6 max-w-3xl text-lg leading-relaxed text-v-mute">
-      These apps move at prototype speed with an enterprise mindset: security first, reusable by design, and automated, self-healing software. Nothing here competes with core IT. It validates, in real time and with real users, exactly what the future system needs, defined inside today’s process.
-    </p>
+    <p className="mt-6 max-w-3xl text-lg leading-relaxed text-v-mute">{TAKEAWAY_TEXT}</p>
     <ul className="mt-8 flex flex-wrap gap-2">
       {PILLARS.map(({ icon: Icon, label }) => (
         <li key={label} className="inline-flex items-center gap-2 rounded-full border border-v-line bg-v-surface/80 px-4 py-2 text-xs font-bold uppercase tracking-[1.5px] text-v-text">

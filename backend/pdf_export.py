@@ -24,7 +24,8 @@ TEXT, MUTE, ORANGE = HexColor("#F2F1EE"), HexColor("#ADA59D"), HexColor("#F26B1D
 TAKEAWAY = ("These apps move at prototype speed with an enterprise mindset: security first, reusable by design, and "
             "automated, self-healing software. Nothing here competes with core IT. It validates, in real time and with "
             "real users, exactly what the future system needs, defined inside today's process.")
-STACK = ["React UI", "FastAPI · Python", "AWS infrastructure", "Read-only: Oracle ERP · PD Cloud · Snowflake", "Okta tile integrated"]
+STACK = ["React UI", "FastAPI · Python", "AWS infrastructure", "Read-only: Oracle ERP · PD Cloud · Snowflake", "Okta tile integrated",
+         "User access controls", "In-app feedback module", "Automated self-healing", "AI: Vega integration"]
 
 
 def _style(size, font="Inter", color=TEXT, leading=None):
@@ -251,17 +252,17 @@ def _closing(c, apps, page):
     x = M + 430
     c.setFillColor(SURFACE)
     c.setStrokeColor(LINE)
-    c.roundRect(x, H - 140 - 200, W - x - M, 200, 10, stroke=1, fill=1)
+    c.roundRect(x, H - 140 - 250, W - x - M, 250, 10, stroke=1, fill=1)
     _eyebrow(c, "Architecture", x + 16, H - 162)
     c.setFont("Inter-X", 15)
     c.setFillColor(TEXT)
     c.drawString(x + 16, H - 184, "One Stack. Every App.")
     for n, s in enumerate(STACK):
         c.setFillColor(ORANGE)
-        c.rect(x + 16, H - 211 - n * 22, 3, 12, stroke=0, fill=1)
-        c.setFont("Inter-Semi", 9.5)
+        c.rect(x + 16, H - 209 - n * 19, 3, 11, stroke=0, fill=1)
+        c.setFont("Inter-Semi", 9)
         c.setFillColor(TEXT)
-        c.drawString(x + 26, H - 208 - n * 22, s)
+        c.drawString(x + 26, H - 207 - n * 19, s)
     top = 150
     c.setFillColor(HexColor("#0B0A09"))
     c.roundRect(M, 40, W - 2 * M, top - 40 + 10, 10, stroke=0, fill=1)
