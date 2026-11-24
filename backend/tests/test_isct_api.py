@@ -11,6 +11,19 @@ ADMIN = {"identifier": "admin", "password": "vertiv2026"}
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
 
 
+_PUB = None
+
+
+def pub():
+    """Anonymous session unlocked with the site gate password."""
+    global _PUB
+    if _PUB is None:
+        _PUB = requests.Session()
+        r = _PUB.post(f"{BASE_URL}/api/gate", json={"password": os.environ.get("SITE_PASSWORD", "Pelzer27!")})
+        assert r.status_code == 200, r.text
+    return _PUB
+
+
 def login(ident, pw):
     s = requests.Session()
     r = s.post(f"{BASE_URL}/api/auth/login", json={"identifier": ident, "password": pw})
@@ -67,7 +80,7 @@ class TestAuth:
 # --- Public ---
 class TestPublic:
     def test_public_apps(self):
-        r = requests.get(f"{BASE_URL}/api/public/apps")
+        r = pub().get(f"{BASE_URL}/api/public/apps")
         assert r.status_code == 200
         apps = r.json()
         assert len(apps) >= 8 and all("_id" not in a for a in apps)
@@ -77,8 +90,8 @@ class TestPublic:
     def test_config_and_detail(self):
         c = requests.get(f"{BASE_URL}/api/public/config").json()
         assert c["stages"] and c["statuses"]
-        assert requests.get(f"{BASE_URL}/api/apps/bill").status_code == 200
-        assert requests.get(f"{BASE_URL}/api/apps/nope-x").status_code == 404
+        assert pub().get(f"{BASE_URL}/api/apps/bill").status_code == 200
+        assert pub().get(f"{BASE_URL}/api/apps/nope-x").status_code == 404
 
 
 # --- Admin apps CRUD + upload + visibility ---
@@ -98,16 +111,16 @@ class TestAdminApps:
             up = admin.post(f"{BASE_URL}/api/admin/upload", files={"file": ("t.png", PNG, "image/png")})
             assert up.status_code == 200, up.text
             path = up.json()["path"]
-            f = requests.get(f"{BASE_URL}/api/files/{path}")
+            f = pub().get(f"{BASE_URL}/api/files/{path}")
             assert f.status_code == 200 and f.headers["content-type"].startswith("image/png")
             bad = admin.post(f"{BASE_URL}/api/admin/upload", files={"file": ("t.txt", b"hi", "text/plain")})
             assert bad.status_code == 415
             upd = {**body, "tagline": "t2", "icon": path, "screenshots": [{"path": path, "caption": "c1"}], "visible": False}
             r = admin.put(f"{BASE_URL}/api/admin/apps/{app_id}", json=upd)
             assert r.status_code == 200 and r.json()["tagline"] == "t2" and r.json()["screenshots"][0]["caption"] == "c1"
-            pub = [a["slug"] for a in requests.get(f"{BASE_URL}/api/public/apps").json()]
-            assert slug not in pub
-            assert requests.get(f"{BASE_URL}/api/apps/{slug}").status_code == 404
+            pub_slugs = [a["slug"] for a in pub().get(f"{BASE_URL}/api/public/apps").json()]
+            assert slug not in pub_slugs
+            assert pub().get(f"{BASE_URL}/api/apps/{slug}").status_code == 404
         finally:
             d = admin.delete(f"{BASE_URL}/api/admin/apps/{app_id}")
             assert d.status_code == 200

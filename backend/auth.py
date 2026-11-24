@@ -1,5 +1,6 @@
 # Local password provider. To move to Okta SSO, add an OIDC callback that resolves the user and calls issue_session().
 import os
+import hashlib
 import uuid
 from datetime import datetime, timezone, timedelta
 
@@ -65,7 +66,11 @@ GATE_DAYS = 30
 
 
 def issue_gate(response: Response):
-    _set_cookie(response, "site_gate", _token("site", "gate", timedelta(days=GATE_DAYS)), GATE_DAYS * 86400)
+    _set_cookie(response, "site_gate", _token(_gate_version(), "gate", timedelta(days=GATE_DAYS)), GATE_DAYS * 86400)
+
+
+def _gate_version() -> str:
+    return hashlib.sha256((os.environ["SITE_PASSWORD"] + _secret()).encode()).hexdigest()[:16]
 
 
 def _has_gate(request: Request) -> bool:
@@ -73,7 +78,8 @@ def _has_gate(request: Request) -> bool:
     if not token:
         return False
     try:
-        return jwt.decode(token, _secret(), algorithms=[JWT_ALGORITHM]).get("type") == "gate"
+        payload = jwt.decode(token, _secret(), algorithms=[JWT_ALGORITHM])
+        return payload.get("type") == "gate" and payload.get("sub") == _gate_version()
     except jwt.InvalidTokenError:
         return False
 
@@ -141,11 +147,11 @@ async def check_lockout(identifier: str):
         raise HTTPException(429, f"Too many failed attempts. Try again in {LOCK_MINUTES} minutes.")
 
 
-async def record_failure(identifier: str):
+async def record_failure(identifier: str, max_failed: int = MAX_FAILED):
     rec = await db.login_attempts.find_one({"identifier": identifier}) or {"count": 0}
     count = rec.get("count", 0) + 1
     update = {"count": count, "last_failed": datetime.now(timezone.utc).isoformat()}
-    if count >= MAX_FAILED:
+    if count >= max_failed:
         update["locked_until"] = (datetime.now(timezone.utc) + timedelta(minutes=LOCK_MINUTES)).isoformat()
         update["count"] = 0
     await db.login_attempts.update_one({"identifier": identifier}, {"$set": update}, upsert=True)

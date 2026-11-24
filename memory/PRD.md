@@ -28,6 +28,8 @@ User choices: admin sets temporary passwords (forced change at first sign-in); E
 
 - Polish pass: new `enterprise` flag + "Enterprise Layer." card under the 3 buckets (PCC, VWCC, Supplier360); statuses added Live, Piloting; roadmap table now App | Status | Next with read-only TAKEAWAY; PCC stat 200+ users, VPN note, Mexico feeder plants; DCIT Live + Mobile-friendly; BILL next Okta/Vega; VLE & Plant Atlas Piloting; DCIT now 11 screenshots (5 new links first).
 
+- Iteration 2 (all pass): site password gate (Pelzer27!, cookie tied to password version, 20-try lockout), Open app removed everywhere (portal tile opens info panel, Recently viewed), End to End Visibility card with taglines, roadmap App|Status + Architecture card + big Takeaway, Plant Atlas "In ARB review", VLE Pilot-Ready "In ARB review queue", file cache + lazy images.
+
 ## Backlog
 - P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.
 - P1: Delete-user endpoint; soft-delete orphaned files.

@@ -45,7 +45,7 @@ export const ScreenshotGallery = ({ app, testPrefix }) => {
         aria-label={`View full screen: ${altFor(shot, app.name, i)}`}
         className="group block w-full overflow-hidden rounded-2xl border border-v-line bg-v-surface"
       >
-        <img src={fileUrl(shot.path)} alt={altFor(shot, app.name, i)} className="aspect-video w-full object-cover object-left-top transition-transform duration-500 group-hover:scale-[1.02]" />
+        <img src={fileUrl(shot.path)} alt={altFor(shot, app.name, i)} loading="lazy" className="aspect-video w-full object-cover object-left-top transition-transform duration-500 group-hover:scale-[1.02]" />
       </button>
       {shot.caption && <p className="mt-3 text-sm text-v-mute">{shot.caption}</p>}
       {shots.length > 1 && (
@@ -59,7 +59,7 @@ export const ScreenshotGallery = ({ app, testPrefix }) => {
               aria-label={`Show ${altFor(s, app.name, n)}`}
               className={`shrink-0 overflow-hidden rounded-lg border-2 transition-colors ${n === i ? "border-v-orange" : "border-v-line hover:border-v-mute"}`}
             >
-              <img src={fileUrl(s.path)} alt={altFor(s, app.name, n)} className="h-14 w-24 object-cover object-top" />
+              <img src={fileUrl(s.path)} alt={altFor(s, app.name, n)} loading="lazy" className="h-14 w-24 object-cover object-top" />
             </button>
           ))}
         </div>

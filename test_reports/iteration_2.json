@@ -1,0 +1,37 @@
+{
+  "summary": "Iteration 2: site password gate + content changes. Backend 22/22 pytest pass (new tests/test_site_gate.py 11 tests + updated test_isct_api.py 11 tests). Gate: GET /api/gate ok:false anon; /api/public/apps, /api/apps/bill, /api/files/* return 401 'Site password required' without cookie; forged cookie 401; wrong pw 401 'Incorrect password' (only 2 wrong attempts used total); 'Pelzer27!' sets httpOnly+secure site_gate cookie and unlocks; admin login (access_token alone) also grants access; /api/public/config still public. Frontend: '/apps/bill' and '/' show 'Restricted.' gate in fresh browser, wrong pw shows error, correct pw unlocks, reload keeps access; no 'Open app' text/testids on landing, detail, portal tiles, or info panel; 11 'Learn more' links work; stage flow 'End to End Visibility.' card lists PCC, WCC, Supplier360 with taglines and they are absent from the 3 stage buckets; roadmap table has only App|Status, 11 rows, Vertiv Plant Atlas 'Piloting · In ARB review'; Architecture card (5 items) and Takeaway card render; portal tiles are buttons (0 anchors), click opens info panel with Learn more, no new tab, Recently viewed updates and persists, star favorite moves to front and persists (reverted); info panel images load; Learn more from panel -> /apps/bill without gate. Mobile 390px gate/stage/roadmap/architecture/takeaway look good, no horizontal overflow (roadmap now fits).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/files/{path}", "issue": "Each request proxies object storage with no server cache: single files 0.3-11.5s, 47 files in parallel ~9s. Landing renders 57 /api/files <img> eagerly (loading=auto), so ~50 images were still loading 2.5s after unlock. Not broken (all 200) but slow first paint; add loading='lazy' on thumbnails/below-fold images and/or an in-memory/disk cache in serve_file."},
+      {"endpoint": "POST /api/gate lockout", "issue": "Lockout keyed by client IP + '__site_gate__'. With a shared password used by a whole plant/office behind one NAT IP, 5 typos from anyone lock everyone out for 15 min. Consider higher threshold or shorter lock for the gate."},
+      {"endpoint": "site_gate cookie", "issue": "30-day JWT signed with JWT_SECRET; rotating SITE_PASSWORD does not revoke existing gate cookies (consider including a password hash/version in the token)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "SiteGate wrong password", "issue": "api.js 401 interceptor treats POST /gate 401 as expired session and fires an extra POST /auth/refresh (another 401 in console). Harmless; exclude '/gate' from the refresh retry.", "affected_selectors": ["[data-testid=site-gate-submit]"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_site_gate.py", "/app/backend/tests/test_isct_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional perf: lazy-load landing thumbnails/below-fold screenshots and cache file bytes in serve_file",
+    "Optional: exclude '/gate' from axios 401 refresh-retry interceptor",
+    "Optional hardening: gate lockout policy for shared-IP users; revoke gate cookies when SITE_PASSWORD changes"
+  ],
+  "critical_code_review_comments": [
+    "lib/api.js: refresh-retry interceptor fires on /gate 401",
+    "server.py serve_file: no caching, synchronous storage fetch per image (in thread) -> slow landing with 57 images",
+    "auth.py: gate token not tied to password version",
+    "Previous iteration items (sign-out redirect, AppEditor empty rows, SVG upload, must_change_password server-side) not re-verified in this run"
+  ],
+  "updated_files": ["/app/backend/tests/test_isct_api.py (public calls now use gate-unlocked session via pub())", "/app/backend/tests/test_site_gate.py (new)"],
+  "success_rate": {"backend": "100% (22/22)", "frontend": "100% of requested flows"},
+  "test_credentials": "admin / vertiv2026; site password Pelzer27! - both work",
+  "seed_data_creation": "pytest test_viewer_flow created test_viewer_a1d8e1@example.com (deleted by exact email in Mongo); TEST_App created and deleted via API; supplier360 favorite toggled on and reverted for admin; admin 'recent' list now has BILL first (portal view side effect). One test upload PNG remains as orphan file record (no delete API). test_lock_* login_attempts record left (expires).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: REACT_APP_BACKEND_URL=... pytest /app/backend/tests -n 0. Gate testids: site-gate-form, site-gate-password-input, site-gate-submit, site-gate-signin-link. Landing: stage-enterprise, enterprise-app-{slug}, stage-{plan-to-build|clear-to-build|ready-to-build}, roadmap-table, roadmap-row-{slug}, architecture-card, roadmap-takeaway. Portal: app-tile-open-{slug} (button -> info panel), app-tile-fav-{slug}, recent-row, recent-app-{slug}, app-info-panel, info-panel-learn-more. Keep wrong gate attempts <=3 per run (IP lockout at 5)."
+}

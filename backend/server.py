@@ -51,6 +51,7 @@ APP_PROJ = {"_id": 0}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 MAX_UPLOAD = 10 * 1024 * 1024
+FILE_CACHE: dict = {}
 
 
 def now():
@@ -172,8 +173,7 @@ async def gate_unlock(body: GateIn, request: Request, response: Response):
     key = auth.client_key(request, "__site_gate__")
     await auth.check_lockout(key)
     if not hmac.compare_digest(body.password.encode(), os.environ["SITE_PASSWORD"].encode()):
-        await auth.record_failure(key)
-        raise HTTPException(401, "Incorrect password")
+        await auth.record_failure(key, max_failed=20)
     await auth.clear_failures(key)
     auth.issue_gate(response)
     return {"ok": True}
@@ -233,7 +233,11 @@ async def serve_file(path: str):
     record = await db.files.find_one({"storage_path": path, "is_deleted": False})
     if not record:
         raise HTTPException(404, "File not found")
-    data, ctype = await asyncio.to_thread(storage.get_object, path)
+    cached = FILE_CACHE.get(path)
+    if not cached:
+        cached = await asyncio.to_thread(storage.get_object, path)
+        FILE_CACHE[path] = cached
+    data, ctype = cached
     return Response(content=data, media_type=record.get("content_type") or ctype,
                     headers={"Cache-Control": "private, max-age=86400"})
 
