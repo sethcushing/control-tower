@@ -76,6 +76,12 @@ SETS = {
         ("VPA_passport.png", "Digital Plant Passport for Anderson, SC"),
         ("VPA_health.png", "Data Health & Sync: import, conflicts and review queue"),
     ],
+    "vertiv-onecore-demand-planner": [
+        ("OCDP_1.jpg", "Demand vs capacity overview with KPIs and attention items"),
+        ("OCDP_2.jpg", "Quarterly planning timeline grouped by status"),
+        ("OCDP_3.jpg", "STAT provisions: reserved, allocated and remaining MW"),
+        ("OCDP_4.jpg", "Executive view with largest shortfalls and demand mix"),
+    ],
     "floor-capacity": [
         ("FC_overview.jpeg", "Overview"),
         ("FC_floor-planner.jpeg", "Floor planner"),

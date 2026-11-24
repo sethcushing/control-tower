@@ -34,6 +34,8 @@ User choices: admin sets temporary passwords (forced change at first sign-in); E
 
 - PDF cover: "Prepared for" (optional, entered in Export dialog) + export date; footer shows export date. Export now downloads via API call (blob) so it works when the site and API are on different hosts. Supplier360: 6 real screenshots added.
 
+- Vertiv OneCore Demand Planner added (order 12, Plan to Build, Prototype) with uploaded icon and 4 screenshots.
+
 ## Backlog
 - P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.
 - P1: Delete-user endpoint; soft-delete orphaned files.

@@ -1,0 +1,39 @@
+{
+  "name": "Vertiv OneCore Demand Planner",
+  "slug": "vertiv-onecore-demand-planner",
+  "short_name": "OCDP",
+  "eyebrow": "Demand Planning",
+  "stage": "Plan to Build",
+  "status": "Prototype",
+  "status_detail": "OneCore tracker snapshot, 39 records, 16 quarters",
+  "tagline": "Plans OneCore MW demand against independently managed quarterly capacity, with STAT provision allocation, scenario comparison, reconciliation and design-specific equipment requirements.",
+  "long_description": "Replaces spreadsheet-only OneCore planning. Not an ERP, CRM or procurement system.",
+  "modules": [
+    {"title": "Demand vs Capacity", "text": "Quarterly stacked demand, capacity line, shortfalls and drill-down"},
+    {"title": "Demand Plan & Provisions", "text": "Move or split MW with impact preview; allocate actuals to STAT provisions"},
+    {"title": "Scenarios", "text": "Imported baseline, Working Plan and what-ifs with compare and publish"},
+    {"title": "Equipment", "text": "BOM mapping, execution phases and requirement states by project, design and quarter"}
+  ],
+  "stats": [
+    {"value": "39", "label": "planning records"},
+    {"value": "16", "label": "quarters planned"},
+    {"value": "1,782.5", "label": "MW total shortfall"},
+    {"value": "4", "label": "design BOMs"}
+  ],
+  "replaces_heading": "What it replaces",
+  "replaces": [
+    "Manual quarterly capacity math in Excel",
+    "Untracked moves of demand between quarters",
+    "Provisions counted twice alongside actual projects",
+    "Spreadsheet totals that don't match row status"
+  ],
+  "built_today": "OneCore tracker.xlsx snapshot (Consolidated View + 4 BOM tabs), Excel and PDF exports",
+  "next": "Complete the BOM mappings and execution phases, then add inventory, PO and lead-time data",
+  "url": "https://onecore-planner--3o1656w9.preview.emergentagent.com",
+  "url_note": "Login required (Admin / Planner / Viewer)",
+  "icon": "",
+  "screenshots": [],
+  "order": 12,
+  "visible": true,
+  "enterprise": false
+}
