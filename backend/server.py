@@ -4,6 +4,7 @@ import logging
 import os
 import re
 import uuid
+from pathlib import Path
 from contextlib import suppress
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -272,6 +273,12 @@ async def export_pdf(slug: Optional[str] = None, prepared_for: str = ""):
     pdf = await asyncio.to_thread(build_pdf, apps, STAGES, lambda p: FILE_CACHE[p], bool(slug), prepared_for, date)
     name = f"ISCT_{slug}.pdf" if slug else "ISCT_Portfolio.pdf"
     return Response(content=pdf, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@api.get("/export/rebuild-prompt", dependencies=[Depends(require_site_access)])
+async def rebuild_prompt():
+    text = (Path(__file__).parent.parent / "memory" / "REBUILD_PROMPT.md").read_text()
+    return Response(content=text, media_type="text/plain; charset=utf-8")
 
 
 # ---------- Portal ----------
