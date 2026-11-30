@@ -46,6 +46,9 @@ User choices: admin sets temporary passwords (forced change at first sign-in); E
 
 - PDF app pages re-laid out to remove dead space: stats now sit directly under the screenshots, followed by a Built today card sized to its text; Purpose added to the left column; "One stack. Every app." chips placed in whichever column has room (shown whole or not at all).
 
+- PDF: Vertiv logo mark + VERTIV wordmark (vector, same shape as the site header) on every page header, plus a larger lockup on the cover.
+- Rebuild prompt at /app/memory/REBUILD_PROMPT.md, served gated at /api/export/rebuild-prompt.
+
 ## Backlog
 - P1: Okta SSO (OIDC) replacing local provider; fill in real app URLs + screenshots.
 - P1: Delete-user endpoint; soft-delete orphaned files.

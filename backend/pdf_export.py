@@ -47,10 +47,36 @@ def _background(c):
         c.circle(W, H, 30 * i, stroke=0, fill=1)
 
 
-def _chrome(c, page):
-    c.setFont("Inter-X", 8)
+def _logo(c, x, y, size):
+    s = size / 100
+    c.saveState()
+    c.translate(x, y + size)
+    c.scale(s, -s)
+    clip = c.beginPath()
+    clip.circle(50, 50, 50)
+    c.clipPath(clip, stroke=0, fill=0)
+    p = c.beginPath()
+    p.rect(0, 0, 100, 100)
+    for pts in (((3, 32), (35, 32), (50, 47), (65, 32), (97, 32), (50, 77)), ((50, 77), (17, 112), (83, 112))):
+        p.moveTo(*pts[0])
+        for pt in pts[1:]:
+            p.lineTo(*pt)
+        p.close()
     c.setFillColor(TEXT)
-    c.drawString(M, H - 26, "V E R T I V")
+    c.drawPath(p, stroke=0, fill=1, fillMode=0)
+    c.restoreState()
+    c.saveState()
+    t = c.beginText(x + size * 1.35, y + size * 0.18)
+    t.setFont("Inter-X", size * 0.72)
+    t.setCharSpace(size * 0.065)
+    t.setFillColor(TEXT)
+    t.textOut("VERTIV")
+    c.drawText(t)
+    c.restoreState()
+
+
+def _chrome(c, page):
+    _logo(c, M, H - 30, 13)
     c.setFont("Inter", 8)
     c.setFillColor(MUTE)
     c.drawRightString(W - M, H - 26, "ISCT · Infrastructure Solutions Control Tower")
@@ -111,6 +137,7 @@ def _placeholder(c, name, x, y_top, w, h):
 def _cover(c, apps):
     _background(c)
     _chrome(c, 1)
+    _logo(c, M, H - 112, 34)
     _eyebrow(c, "Vertiv · Infrastructure Solutions", M, H - 150)
     y = _para(c, 'Infrastructure Solutions <font color="#F26B1D">Control Tower.</font>', M, H - 165, 600, _style(50, "Inter-X", leading=54))
     _para(c, "One front door to the apps that run Pelzer 27, from drawing to data hall.", M, y - 18, 460, _style(15, color=MUTE))
